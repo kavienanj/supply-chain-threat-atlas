@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply-Chain Threat Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an analyst's console — dense, quiet, every mark traceable to a public report.
+   IDEA: a SOC link-analysis board: incidents are entities, campaigns are threads, clusters are pivots you choose.
+   PICTURE: full-viewport force graph with hulls per cluster, campaign threads across them, time-brush strip beneath.
+   COLOUR and TYPE: one dark palette in both themes; slate ground, validated 7-hue categorical + grey; IBM Plex Sans/Mono.
+   LAYOUT: top bar with tabs + search; control rail left; graph centre; entity drawer right; other views in tabs. */
+:root{color-scheme:dark;--bg:#0b1015;--panel:#11181f;--panel2:#161f28;--line:#223040;--line2:#2c3d50;--ink:#e6edf3;--muted:#8ea0b1;--faint:#5d6f80;
+--acc:#3987e5;--sel:#ffffff;
+--c0:#3987e5;--c1:#d95926;--c2:#199e70;--c3:#c98500;--c4:#d55181;--c5:#0ca30c;--c6:#9085e9;--c7:#6f7f84;
+--h1:#14324f;--h2:#1c5cab;--h3:#3987e5;--h4:#86b6ef}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+body{overflow-x:clip}
+a{color:#86b6ef}
+.mono,.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;height:56px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;white-space:nowrap}
+.brand svg{flex:none}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.1}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:6px;white-space:nowrap;font-weight:500;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{color:var(--ink);background:var(--panel2)}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--acc)}
+.search{display:flex;align-items:center;gap:10px}
+.search input{width:clamp(160px,22vw,320px);height:38px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);padding:0 12px;font-size:16px}
+.kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);border:1px solid var(--line2);border-radius:4px;padding:0 5px}
+.pills{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:19}
+.pills.on{display:flex}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:3px 4px 3px 10px;font-size:12.5px}
+.pill b{font-weight:500;color:var(--muted)}
+.pill button{border:0;background:none;cursor:pointer;width:22px;height:22px;border-radius:50%;color:var(--muted)}
+.pill button:hover{background:var(--line2);color:var(--ink)}
+.linkbtn{border:0;background:none;color:#86b6ef;cursor:pointer;font-size:12.5px;padding:4px}
+.view{display:none}.view.on{display:block}
+/* graph view */
+#v-graph.on{display:grid;grid-template-columns:288px minmax(0,1fr);height:calc(100dvh - 56px - var(--pillh,0px));min-height:560px}
+.rail{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 14px 30px;display:flex;flex-direction:column;gap:16px}
+.rail h4{margin:0 0 6px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.ctl{display:grid;gap:6px}
+.ctl label{font-size:12.5px;color:var(--muted)}
+select{height:38px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);padding:0 10px;width:100%;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:8px 6px;cursor:pointer;font-size:13px;color:var(--muted);min-height:36px}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;cursor:pointer;padding:6px 0;font-size:13.5px;width:100%;text-align:left}
+.tog i{width:34px;height:20px;border-radius:999px;background:var(--line2);position:relative;flex:none;transition:background .15s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.tog[aria-pressed=true] i{background:var(--acc)}.tog[aria-pressed=true] i::after{transform:translateX(14px);background:#fff}
+details.facet{border-top:1px solid var(--line);padding-top:8px}
+details.facet summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:500;min-height:32px}
+details.facet summary::-webkit-details-marker{display:none}
+details.facet summary::after{content:"+";color:var(--muted);font-family:"IBM Plex Mono",monospace}
+details.facet[open] summary::after{content:"–"}
+details.facet summary em{font-style:normal;color:var(--acc);font-size:12px;margin-left:auto;margin-right:8px}
+.opts{display:flex;flex-direction:column;gap:1px;margin:6px 0 4px;max-height:240px;overflow:auto}
+.opt{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;border:0;background:none;cursor:pointer;padding:5px 4px;border-radius:4px;text-align:left;font-size:13px;min-height:30px}
+.opt:hover{background:var(--panel2)}
+.opt i{width:12px;height:12px;border:1.5px solid var(--line2);border-radius:3px}
+.opt[aria-pressed=true] i{background:var(--acc);border-color:var(--acc)}
+.opt .num{color:var(--muted);font-size:12px}
+.opt.zero{opacity:.4}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px;font-size:13px}
+.btn:hover{border-color:var(--acc)}
+.stagewrap{display:grid;grid-template-rows:minmax(0,1fr) 92px;position:relative;overflow:hidden}
+.stage{position:relative;overflow:hidden;background:radial-gradient(circle at 1px 1px,#1b2733 1px,transparent 0) 0 0/22px 22px,var(--bg)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.hud{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none;z-index:3;max-width:calc(100% - 180px)}
+.hud .chip{pointer-events:auto;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(4px)}
+.hud .chip b{color:var(--ink);font-weight:600}
+.zoomctl{position:absolute;right:12px;top:10px;display:flex;gap:4px;z-index:3}
+.zoomctl button{width:36px;height:36px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);cursor:pointer;font-size:16px}
+.zoomctl button.wide{width:auto;padding:0 10px;font-size:12.5px}
+.legend{position:absolute;left:12px;bottom:10px;z-index:3;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:280px;backdrop-filter:blur(4px)}
+.legend h5{margin:0 0 4px;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.legend h5 button{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 2px}
+.legend .items{display:flex;flex-direction:column}
+.legend.min .items{display:none}
+.lg{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;border:0;background:none;cursor:pointer;padding:3px 2px;font-size:12.5px;text-align:left;border-radius:4px}
+.lg:hover{background:var(--panel2)}
+.lg i{width:10px;height:10px;border-radius:50%}
+.lg .num{color:var(--muted);font-size:11.5px}
+.lg.off{opacity:.35}
+.hull0,.hull1,.node,.thread,.sim,.lane,.halo{vector-effect:non-scaling-stroke}
+.hull0{stroke:var(--line2);stroke-width:1;fill:#ffffff06}
+.hull1{fill:none;stroke:var(--line);stroke-dasharray:3 4}
+.glabel{font-size:calc(12.5px / var(--k,1));font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:calc(4px / var(--k,1));stroke-linejoin:round;pointer-events:none}
+.glabel tspan.n{font-family:"IBM Plex Mono",monospace;font-weight:400;fill:var(--muted)}
+.slabel{font-size:calc(11px / var(--k,1));fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:calc(3px / var(--k,1));pointer-events:none}
+.node{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+.node.hollow{fill:var(--bg)!important;stroke-width:2}
+.node.ov{stroke-dasharray:2 2;stroke:var(--muted)}
+.node.dim{opacity:.08}.node.fade{opacity:.22}
+.node.sel{stroke:var(--sel);stroke-width:3}
+.halo{fill:none;stroke:var(--sel);stroke-opacity:.5;pointer-events:none}
+.thread{fill:none;stroke-width:1.3;stroke-opacity:.38;pointer-events:none}
+.thread.dim{stroke-opacity:.04}.thread.hi{stroke-opacity:.9;stroke-width:2}
+.sim{stroke:#9fb0c0;stroke-opacity:.16;stroke-dasharray:2 3;pointer-events:none}
+.sim.hi{stroke:var(--sel);stroke-opacity:.7}
+.nlabel{font-size:calc(11.5px / var(--k,1));fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:calc(3.5px / var(--k,1));stroke-linejoin:round;pointer-events:none}
+.lane{stroke:var(--line)}.lanelab{font-size:calc(12px / var(--k,1));fill:var(--muted);font-weight:500}
+.axis text{font-family:"IBM Plex Mono",monospace;font-size:calc(11px / var(--k,1));fill:var(--muted)}.axis path,.axis line{stroke:var(--line2)}
+.tip{position:absolute;z-index:8;pointer-events:none;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px;max-width:300px;box-shadow:0 8px 24px #0008;opacity:0;transition:opacity .1s}
+.tip b{display:block;font-size:13px;margin-bottom:3px}.tip span{color:var(--muted)}
+.strip{border-top:1px solid var(--line);background:var(--panel);position:relative}
+.strip svg{width:100%;height:100%;display:block}
+.strip .hint{position:absolute;left:12px;top:5px;font-size:11.5px;color:var(--muted);pointer-events:none}
+.brush .selection{fill:var(--acc);fill-opacity:.15;stroke:var(--acc)}
+/* drawer */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line2);z-index:10;transform:translateX(102%);transition:transform .25s ease;overflow:auto;padding:16px 18px 30px;box-shadow:-12px 0 30px #0007}
+.drawer.open{transform:none}
+.drawer h2{font-size:19px;line-height:1.25;margin:4px 40px 10px 0;font-weight:600;text-wrap:balance}
+.x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-size:18px}
+.meta{color:var(--muted);font-size:12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;border:1px solid var(--line2);border-radius:4px;padding:1px 7px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.tag:hover{border-color:var(--acc)}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.grid2{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:14px 0;font-size:13px}
+.grid2 dt{color:var(--muted)}.grid2 dd{margin:0}
+.sec{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.sec h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.rep{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 11px;margin-bottom:6px;background:var(--bg)}
+.rep:hover{border-color:var(--acc)}
+.rep strong{display:block;font-weight:500;font-size:13.5px;line-height:1.35}
+.rep span{font-size:12px;color:var(--muted)}
+.rel{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;padding:7px 2px;text-align:left;font-size:13px}
+.rel:hover{color:#86b6ef}.rel i{width:8px;height:8px;border-radius:50%}.rel .num{color:var(--muted);font-size:11.5px}
+/* pages */
+.page{max-width:1320px;margin:0 auto;padding:22px max(3vw,14px) 60px}
+.page h1{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0 0 4px;text-wrap:balance}
+.page .lede{color:var(--muted);margin:0 0 18px;max-width:80ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font:500 clamp(22px,2.4vw,28px)/1.1 "IBM Plex Mono",monospace}
+.kpi span{color:var(--muted);font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card.wide{grid-column:1/-1}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:600}
+.card .sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;align-items:center;border:0;background:none;padding:2px 0;cursor:pointer;width:100%;text-align:left;font-size:13px;min-height:30px}
+.brow .tr{position:relative;height:24px;background:var(--bg);border-radius:4px;overflow:hidden}
+.brow .fl{position:absolute;inset:0 auto 0 0;background:var(--h2);border-radius:4px}
+.brow .tx{position:relative;padding:0 8px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.brow .num{text-align:right;color:var(--muted)}
+.brow[aria-pressed=true] .tr{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.heat{display:grid;gap:2px;font-size:12px}
+.heat .h{color:var(--muted);font-size:11.5px;padding:4px;display:flex;align-items:flex-end;line-height:1.15}
+.heat .r{color:var(--ink);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat button{border:0;border-radius:3px;min-height:28px;cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;border-bottom:1px solid var(--line2);padding:8px 10px;white-space:nowrap}
+th button{border:0;background:none;color:inherit;cursor:pointer;padding:0;font-size:12px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.num,th.num{text-align:right}td.num{white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--panel2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.prose{max-width:78ch}.prose h2{font-size:17px;font-weight:600;margin:26px 0 6px}.prose p,.prose li{color:#c4d0db}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.banner{display:none;background:#3a2a05;border:1px solid #c98500;color:#f5d48a;border-radius:6px;padding:8px 12px;margin:10px 14px 0;font-size:13px}
+.banner.on{display:block}
+.drop{border:1.5px dashed var(--line2);border-radius:8px;padding:18px;text-align:center;color:var(--muted)}
+.ctlbtn{display:none}
+.railhead{display:none;align-items:center;justify-content:space-between;margin:-4px 0 -4px;position:sticky;top:-14px;background:var(--panel);padding:6px 0;z-index:1}
+.railhead b{font-size:15px}
+.railhead button{width:44px;height:44px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-size:20px}
+.railfoot{display:none;position:sticky;bottom:-30px;background:var(--panel);padding:10px 0 14px;margin-top:auto}
+.railfoot .btn{width:100%;min-height:44px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.scrim{display:none;position:fixed;inset:0;z-index:30;background:#0009}
+@media(max-width:900px){
+ .top{grid-template-columns:auto 1fr;height:auto;padding:8px 10px;gap:8px}.top .search{grid-column:1/-1}.search input{width:100%}.tabs{grid-column:1/-1;order:3}.brand small{display:none}
+ .pills{top:auto;position:relative}
+ #v-graph.on{grid-template-columns:minmax(0,1fr);height:78dvh}
+ .rail{position:fixed;z-index:31;left:0;top:0;bottom:0;width:min(320px,88%);transform:translateX(-102%);transition:transform .25s;box-shadow:12px 0 30px #0008}
+ .rail.open{transform:none}
+ .railhead,.railfoot{display:flex}
+ .scrim.on{display:block}
+ #v-graph{position:relative}
+ .ctlbtn{display:inline-flex}
+ .drawer{position:fixed;top:auto;height:80dvh;width:100%;border-left:0;border-top:1px solid var(--line2);border-radius:12px 12px 0 0;transform:translateY(104%)}
+ .legend{max-width:200px}.hud{max-width:calc(100% - 215px)}
+}
+@media(max-width:600px){.grid2{grid-template-columns:90px 1fr}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:11.5px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.drawer,.rail,.tip{transition:none}.halo{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="6" cy="7" r="3" fill="#3987e5"/><circle cx="19" cy="6" r="2.5" fill="#d95926"/><circle cx="13" cy="15" r="3.5" fill="#199e70"/><circle cx="21" cy="20" r="2.5" fill="#9085e9"/><circle cx="5" cy="20" r="2" fill="#c98500"/><path d="M6 7 13 15 19 6M13 15 21 20M13 15 5 20" stroke="#8ea0b1" stroke-width="1" fill="none" opacity=".6"/></svg>
+    <div>Supply-Chain Threat Atlas<small id="brandSub">Loading…</small></div>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#graph" data-v="graph">Graph</a><a href="#analytics" data-v="analytics">Analytics</a><a href="#incidents" data-v="incidents">Incidents</a><a href="#data" data-v="data">Data &amp; method</a>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Search package, actor, technique…" autocomplete="off" aria-label="Search incidents"><span class="kbd" aria-hidden="true">/</span></div>
+</header>
+<div class="pills" id="pills"></div>
+<div class="banner" id="banner"></div>
+
+<main>
+<section class="view" id="v-graph" aria-label="Graph">
+  <div class="scrim" id="scrim"></div>
+  <aside class="rail" id="rail" aria-label="Graph controls">
+    <div class="railhead"><b>Controls</b><button id="railClose" aria-label="Close controls">×</button></div>
+    <div class="ctl"><h4>Layout</h4><div class="seg" id="segLayout"><button data-v="clusters" aria-pressed="true">Clusters</button><button data-v="swim" aria-pressed="false">Swimlanes</button></div></div>
+    <div class="ctl"><label for="selGroup">Group by</label><select id="selGroup"></select></div>
+    <div class="ctl"><label for="selSub">Then by</label><select id="selSub"></select></div>
+    <div class="ctl"><label for="selColor">Colour by</label><select id="selColor"></select></div>
+    <div class="ctl"><label for="selSize">Size by</label><select id="selSize"><option value="reports">Vendor reports</option><option value="reach">Reported reach (log)</option><option value="tech">Techniques used</option><option value="flat">Uniform</option></select></div>
+    <div class="ctl"><h4>Links</h4>
+      <button class="tog" id="togThread" aria-pressed="true"><span>Campaign threads</span><i></i></button>
+      <button class="tog" id="togSim" aria-pressed="false"><span>Look-alike links</span><i></i></button>
+      <button class="tog" id="togLabels" aria-pressed="true"><span>Key labels</span><i></i></button>
+    </div>
+    <div><h4>Filters</h4><div id="facets"></div></div>
+    <button class="btn" id="reset">Clear filters</button>
+    <div class="railfoot"><button class="btn" id="railDone">Show results</button></div>
+  </aside>
+  <div class="stagewrap">
+    <div class="stage" id="stage">
+      <svg id="map" role="img" aria-label="Incident relationship graph"></svg>
+      <div class="hud" id="hud"></div>
+      <div class="zoomctl"><button class="wide ctlbtn" id="ctlBtn">Controls</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button class="wide" id="zfit">Fit</button></div>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="strip"><span class="hint" id="stripHint">Incidents per month · drag to filter time</span><svg id="tl"></svg></div>
+    <article class="drawer" id="drawer" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="view" id="v-analytics"><div class="page">
+  <h1 id="anTitle">Analytics</h1><p class="lede">Every panel follows the filters and search above. Click a bar or cell to add it as a filter.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="cards">
+    <div class="card wide"><h2>Incident volume by month</h2><p class="sub" id="volSub"></p><div class="fig" id="volFig"><svg></svg></div><div class="legend" style="position:static;max-width:none;background:none;border:0;padding:6px 0 0" id="volLegend"></div></div>
+    <div class="card wide"><h2>Technique × ecosystem</h2><p class="sub">Number of incidents using each technique in each ecosystem. Darker means more.</p><div class="scroll"><div class="heat" id="heat"></div></div></div>
+    <div class="card"><h2>Threat actor type</h2><p class="sub">As attributed in the reporting</p><div id="bActor"></div></div>
+    <div class="card"><h2>Initial access</h2><p class="sub">How the attacker got in, first match</p><div id="bEntry"></div></div>
+    <div class="card"><h2>Target surface</h2><p class="sub">Where the payload runs or who it hurts</p><div id="bTarget"></div></div>
+    <div class="card"><h2>Impact</h2><p class="sub">An incident can carry several</p><div id="bImpact"></div></div>
+    <div class="card wide"><h2>Campaigns</h2><p class="sub">Named operators or malware lineages with more than one incident</p><div class="scroll"><table class="stack" id="campTbl"><thead><tr><th>Campaign</th><th class="num">Incidents</th><th class="num">Reports</th><th>First seen</th><th>Last seen</th><th>Ecosystems</th><th>Signature technique</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</div></section>
+
+<section class="view" id="v-incidents"><div class="page">
+  <h1>Incident register</h1><p class="lede" id="incNote"></p>
+  <div class="scroll"><table class="stack" id="incTbl"><thead><tr>
+    <th><button data-k="date">First seen</button></th><th><button data-k="name">Incident</button></th><th><button data-k="campaign">Campaign</button></th><th><button data-k="actor">Actor type</button></th><th><button data-k="entry">Initial access</button></th><th>Ecosystems</th><th class="num"><button data-k="reports">Reports</button></th></tr></thead><tbody></tbody></table></div>
+  <p><button class="btn" id="incMore">Show more</button></p>
+</div></section>
+
+<section class="view" id="v-data"><div class="page prose">
+  <h1>Data &amp; method</h1>
+  <p class="lede" id="dataLede"></p>
+  <h2>How records are built</h2>
+  <p>The page reads <code>incidents.csv</code> in the browser. Each row is one published write-up. Rows sharing an <code>Incident_ID</code> merge into one incident; rows without an ID (retrospectives, landscape reports) stay as their own records and are drawn with a dashed outline. The richest row supplies the narrative fields; ecosystems, campaigns and reports are unioned across rows.</p>
+  <h2>Derived attributes</h2>
+  <p>Grouping, colouring and filtering use attributes derived by keyword rules from the text columns. They are deliberately simple so anyone can audit them; edit the <code>RULES</code> block near the top of the page script to change them.</p>
+  <div id="ruleList"></div>
+  <h2>Attribution caveat</h2>
+  <p>Campaign families and actor types follow how each report describes the operator. Many attributions in the sources are hedged ("linked to", "tentative", "claimed"). The drawer always shows the record's own actor wording; treat families as reported, not confirmed. "Reported reach" is the largest count of packages, repositories, installs, downloads, users or secrets mentioned, and is not comparable across units.</p>
+  <h2>Adding incidents</h2>
+  <p>Append rows to <code>incidents.csv</code> with these columns and republish; every view rebuilds itself:</p>
+  <p><code id="schema"></code></p>
+  <p>To check a new file before publishing, load it here. It stays in your browser and is not uploaded.</p>
+  <label class="drop" for="csvIn" style="display:block;cursor:pointer">Choose a CSV to preview<br><input id="csvIn" type="file" accept=".csv,text/csv" style="margin-top:10px"></label>
+  <h2>Sources</h2><div id="srcList"></div>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+/* ===================== RULES (edit to tune derived attributes) ===================== */
+const RULES={
+  ecosystems:[["GitHub Actions",/github actions/],["npm",/\bnpm\b|node\.js/],["PyPI",/pypi/],["IDE extensions",/vs ?code|open vsx|cursor|jetbrains|melpa|emacs/],["Browser extensions",/chrome|firefox|browser ext/],["GitHub repos",/^github$|github releases|neutralinojs|github container/],["RubyGems",/ruby/],["crates.io",/crates/],["Go modules",/\bgo modules?\b/],["NuGet",/nuget/],["Packagist",/packagist/],["Containers",/docker|container/],["AI agent skills",/clawhub|openclaw/]],
+  campaigns:[
+    ["DPRK-linked (PolinRider / Contagious Interview)",/polinrider|contagious interview|lazarus|dprk|north korea|famous chollima|tasksjacker|dev#popper/],
+    ["GlassWorm & ForceMemo",/glassworm|forcememo|glasswasm/],
+    ["GhostAction",/ghostaction/],
+    ["TeamPCP & linked waves",/teampcp|team pcp|trivy|checkmarx|canisterworm|canistersprawl/],
+    ["Shai-Hulud lineage (Miasma, Hades, ChainDrop)",/shai-hulud|sha1-hulud|shai hulud|miasma|hades|chaindrop|sandworm/],
+    ["Axios maintainer compromise",/axios/],
+    ["AI agents as actors",/mythos|claude model|hackerbot-claw|ai agent operating/]],
+  campaignSkip:/not polinrider|tentative, unconfirmed/,
+  actorTypes:[
+    ["No attacker (bug or defence)",/^none\b|^no attacker|benign|defensive/i],
+    ["AI agent",/mythos|claude model|hackerbot-claw|ai agent/i],
+    ["State-linked (reported)",/dprk|north korea|lazarus|famous chollima|state-sponsored|apt31|unc1069/i],
+    ["Named group or campaign",/teampcp|glassworm|ghostaction|shai-hulud|miasma|megalodon|trapdoor|stardrop|ghost dev|acevatex|vect|polinrider|chaindrop|jeetbot|sckit|hades/i],
+    ["Alias or account only",/alias|account|publisher|published (by|under|via)|github user|aliases|handle/i]],
+  actorFallback:"Unattributed",
+  entry:[
+    ["Phishing / social engineering",/phishing|social engineer|recruiter|fake.interview|spearphish|take-home|impersonated a .*leader|fabricated identities|lure/],
+    ["CI/CD pipeline abuse",/pull_request_target|pwn request|cache poison|script injection|workflow|oidc|release pipeline|publishing pipeline|jenkins|github actions/],
+    ["Account or token takeover",/account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|misuse of the|trusted developer account|organization push access/],
+    ["Repository tampering",/force-push|tag|rebas|backdat|commits? (pushed|injected)|repository compromise|unreviewed commits/],
+    ["Malicious extension or plugin",/extension|plugin|skill|marketplace/],
+    ["Malicious package publication",/typosquat|malicious (package|crate|gem|module|npm|pypi)|published|publication|brand-squat|slopsquat|impersonat/],
+    ["Platform or infrastructure flaw",/vulnerab|isolation|certificate|misconfigur|signup-flow|bug|root credentials|error handling|automation/]],
+  entryFallback:"Unclear",
+  target:[
+    ["End users & browsers",/browser|visitor|session|clipboard|end user|users|ios|payment-card|search queries/],
+    ["CI/CD & cloud",/\bci\b|ci\/cd|runner|workflow|cloud|kubernetes|aws|build/],
+    ["Developer workstations",/developer|workstation|ide|host|machine|install|local/],
+    ["Registries & platforms",/registry|spam|flood|repositories|infrastructure/]],
+  technique:[["Install-time hook",/preinstall|postinstall|install hook|install-time|binding\.gyp|node-gyp|extconf|gem-install|build script|build-time|cargo build|composer plugin|during (npm )?install|package installation|install scripts/],["Import / startup execution",/\.pth|sitecustomize|import|startup|on require|when required|autoload|init function|static constructor|on activat|extension activates|when package code loaded|ctor/],["Account / token takeover",/account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|github|publisher)|stolen (github |npm )?(token|credential|publish)|hijacked|maintainer credential|publishing credential|leaked|publisher access|takeover|unauthorized access to maintainer|trusted developer account|misuse of the/],["CI/CD workflow abuse",/workflow|github actions|pull_request_target|pwn request|oidc|cache poison|runner|jenkins|release pipeline|publishing pipeline|ci\/cd/],["Tag / history rewriting",/\btags?\b|force-push|release asset|rebas|backdated|rewr/],["Typosquat / impersonation",/typosquat|impersonat|brandjack|brand-squat|lookalike|homoglyph|slopsquat|clone|namesquat|evil-twin|masquerad|posing as|posed as|disguised|deceptive|fake corepack|mimick/],["Phishing / social engineering",/phishing|social engineer|recruiter|fake.interview|spearphish|lure|take-home|fake critical|impersonated a/],["IDE / AI-agent auto-run",/tasks\.json|folder-open|vs code task|claude code hook|ai coding|ai-agent|ai agent|ai cli|prompt injection|prompt-inject|mcp|claude\.md|opened in ides|repository open|git hooks/],["Blockchain dead-drop C2",/solana|ethereum dead|ethereum c2|blockchain|icp canister|internet computer|\bsui\b|memo/],["Steganography / hidden payload",/steganograph|\bwav\b|fake.font|font asset|qr code|pastebin|dictionary/],["Self-propagating worm",/\bworm\b|self-propagat|self-spread|propagat/],["Destructive / wiper",/wipe|wiper|destructive|deletion|rm -rf|kill switch|sabotage|shred|deletes/]],
+  impact:[["Destructive / sabotage",/wipe|destruct|deletion|sabotage|kill switch|crash/],["Backdoor / remote access",/\brat\b|backdoor|remote access|reverse shell|remote.code|remote command|shell access|remote payload|remote execution|c2 implant|botnet|hvnc/],["Crypto wallet theft",/wallet|crypto|seed|mnemonic|private key|\bsol\b|litecoin|recovery phrase/],["Payment / card data",/payment|card|stripe|banking/],["Credential & secret theft",/credential|token|secret|api key|password|\.env|ssh key/],["Spam, fraud & redirects",/spam|\bads?\b|ad-fraud|referral|affiliate|redirect|traffic|tracking|scam/]]
+};
+const GREY=new Set(["Independent or unattributed","Unattributed","Unclear","Other platforms","No technique tagged","Not stated"]);
+const COLS=["Title","Date","Category","Source","Blog_URL","Ecosystems","Artifact_Types","Incident_Types","Attack_Vectors","Incident_Name","Threat_Actor","Impact","Incident_ID"];
+
+/* ===================== helpers ===================== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=id=>id.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+const short=n=>n.replace(/\s*\((?:[^()]|\([^)]*\))*\)\s*/g,' ').replace(/\s+/g,' ').trim();
+const parse=d3.timeParse('%Y-%m-%d'),fD=d3.timeFormat('%-d %b %Y'),fM=d3.timeFormat('%b %Y');
+const firstMatch=(rules,txt,fb)=>{for(const [k,rx] of rules)if(rx.test(txt))return k;return fb};
+const allMatch=(rules,txt)=>rules.filter(([,rx])=>rx.test(txt)).map(r=>r[0]);
+const UNITS='(packages?|versions?|repositor(?:y|ies)|repos|installs?|installations|downloads|users|secrets|organizations|extensions|projects|systems|maintainers|skills|artifacts|crates|gems|workflows|developers)';
+const ADJ='(?:(?:combined|weekly|public|malicious|cumulative|active|compromised|new(?:ly)?|junk|spam|auto-generated|real|third-party|internal|related|GitHub|npm|Chrome|Firefox|Python|package-version|wheel|enterprise|prominent|popular|legitimate|downstream)\\s+)*';
+function reach(text){let best=null;const rx=new RegExp('(\\d[\\d,.]*)\\s*(\\+)?\\s*(million)?\\s*'+ADJ+UNITS,'gi');let m;
+  while((m=rx.exec(text))){let v=parseFloat(m[1].replace(/,/g,''));if(isNaN(v))continue;if(m[3])v*=1e6;if(v<2||(v>1900&&v<2100&&!m[1].includes(',')&&!m[3]))continue;if(!best||v>best[0])best=[v,m[0].trim()]}return best}
+
+/* ===================== pipeline: CSV rows -> incidents ===================== */
+function build(rows){
+  rows=rows.filter(r=>r.Title&&r.Date);
+  const groups=new Map();let ov=0;
+  rows.forEach(r=>{let id=(r.Incident_ID||'').trim();if(!id)id='OVERVIEW-'+String(++ov).padStart(2,'0');if(!groups.has(id))groups.set(id,[]);groups.get(id).push(r)});
+  const normEco=s=>(s||'').split(';').map(x=>x.trim()).filter(Boolean).map(p=>firstMatch(RULES.ecosystems,p.toLowerCase(),'Other platforms'));
+  const famOf=r=>{const t=(r.Incident_Name+' || '+r.Threat_Actor).toLowerCase();if(RULES.campaignSkip.test(t)||/copycat/i.test(r.Title))return RULES.campaigns.filter(([k])=>!k.startsWith('DPRK')).filter(([,rx])=>rx.test(t)).map(x=>x[0]);return allMatch(RULES.campaigns,t)};
+  const camOrder=RULES.campaigns.map(c=>c[0]);
+  const out=[];
+  for(const [id,rs] of groups){
+    const base=rs.reduce((a,b)=>(b.Impact.length+b.Attack_Vectors.length)>(a.Impact.length+a.Attack_Vectors.length)?b:a);
+    const byDate=[...rs].sort((a,b)=>a.Date.localeCompare(b.Date));
+    const vecTxt=rs.map(r=>r.Attack_Vectors+' '+r.Incident_Types+' '+r.Artifact_Types).join(' ').toLowerCase();
+    const impTxt=rs.map(r=>r.Impact+' '+r.Title).join(' ').toLowerCase();
+    const eco=[...new Set(rs.flatMap(r=>normEco(r.Ecosystems)))];
+    let fam=[...new Set(rs.flatMap(famOf))].sort((a,b)=>camOrder.indexOf(a)-camOrder.indexOf(b));
+    const actorTxt=base.Threat_Actor+' '+base.Incident_Name;
+    let actorType=firstMatch(RULES.actorTypes,actorTxt,RULES.actorFallback);
+    if(actorType==='Alias or account only'&&fam.length)actorType='Named group or campaign';
+    if(fam.includes('AI agents as actors'))actorType='AI agent';
+    let rr=null;rs.forEach(r=>{const s=reach(r.Impact+' . '+r.Title);if(s&&(!rr||s[0]>rr[0]))rr=s});
+    const vendors=[...new Set(rs.map(r=>r.Source))].sort();
+    const cat=d3.rollups(rs,v=>v.length,r=>r.Category).sort((a,b)=>b[1]-a[1])[0][0];
+    const t0=parse(byDate[0].Date),q=`${t0.getFullYear()} Q${Math.floor(t0.getMonth()/3)+1}`;
+    const tgtTxt=(base.Impact+' '+base.Artifact_Types+' '+eco.join(' ')).toLowerCase();
+    let target=allMatch(RULES.target,tgtTxt);if(eco.includes('Browser extensions')&&!target.includes('End users & browsers'))target.unshift('End users & browsers');if(!target.length)target=['Developer workstations'];
+    const tech=allMatch(RULES.technique,vecTxt),imp=allMatch(RULES.impact,impTxt);
+    out.push({id,slug:slug(id),overview:id.startsWith('OVERVIEW-'),name:base.Incident_Name||base.Title,first:byDate[0].Date,last:byDate.at(-1).Date,t0,t1:parse(byDate.at(-1).Date),
+      actor:base.Threat_Actor,vector:base.Attack_Vectors,types:base.Incident_Types,artifacts:base.Artifact_Types,impact:base.Impact,category:cat,
+      reach:rr?rr[0]:null,reachText:rr?rr[1]:null,vendors,
+      reports:[...rs].sort((a,b)=>b.Date.localeCompare(a.Date)).map(r=>({t:r.Title,d:r.Date,s:r.Source,u:r.Blog_URL})),
+      v:{campaign:fam.length?fam:['Independent or unattributed'],actor:[actorType],eco:eco.length?eco:['Other platforms'],entry:[firstMatch(RULES.entry,(base.Attack_Vectors+' '+base.Incident_Types).toLowerCase(),RULES.entryFallback)],
+        target,tech:tech.length?tech:['No technique tagged'],impact:imp.length?imp:['Not stated'],vendor:vendors.length>1?[...vendors,'Multiple vendors']:vendors,quarter:[q],category:[cat]}});
+  }
+  // primary values
+  const techCount=d3.rollup(out.flatMap(d=>d.v.tech),v=>v.length,x=>x);
+  out.forEach(d=>{d.p={};for(const k in d.v)d.p[k]=d.v[k][0];
+    d.p.tech=[...d.v.tech].sort((a,b)=>techCount.get(a)-techCount.get(b))[0];
+    d.p.vendor=d.vendors.length>1?'Multiple vendors':d.vendors[0];
+    d.search=(d.name+' '+d.actor+' '+d.vector+' '+d.impact+' '+d.artifacts+' '+d.id+' '+Object.values(d.v).flat().join(' ')+' '+d.reports.map(r=>r.t+' '+r.u).join(' ')).toLowerCase();
+    d.tags=new Set([...d.v.tech.map(x=>'t'+x),...d.v.impact.map(x=>'i'+x),...d.v.eco.map(x=>'e'+x),...d.v.entry.map(x=>'n'+x)])});
+  out.forEach(a=>{a.near=out.filter(b=>b!==a).map(b=>{let s=0;for(const t of a.tags)if(b.tags.has(t))s++;const u=a.tags.size+b.tags.size-s;return[b,u?s/u:0]}).sort((x,y)=>y[1]-x[1]).slice(0,6)});
+  out.sort((a,b)=>a.t0-b.t0);
+  return{incidents:out,nReports:rows.length};
+}
+
+/* ===================== dimensions ===================== */
+const DIMS={campaign:'Campaign',actor:'Threat actor type',eco:'Ecosystem',entry:'Initial access',target:'Target surface',tech:'Technique',impact:'Impact',vendor:'Reported by',quarter:'Quarter',category:'Report category'};
+let N=[],NREP=0,CATS={},COLOR={};
+function computeCats(){
+  CATS={};COLOR={};
+  for(const k in DIMS){
+    const c=d3.rollups(N.flatMap(d=>d.v[k]),v=>v.length,x=>x);
+    if(k==='quarter')c.sort((a,b)=>a[0].localeCompare(b[0]));else c.sort((a,b)=>(GREY.has(a[0])-GREY.has(b[0]))||(b[1]-a[1]));
+    CATS[k]=c.map(x=>x[0]);
+    const prim=d3.rollups(N,v=>v.length,d=>d.p[k]);const pc=new Map(prim);
+    const order=(k==='quarter'?CATS[k]:[...CATS[k]].sort((a,b)=>(GREY.has(a)-GREY.has(b))||((pc.get(b)||0)-(pc.get(a)||0))));
+    const map=new Map();let slot=0;
+    order.forEach(v=>{if(GREY.has(v)||slot>6||!(pc.get(v)))map.set(v,7);else map.set(v,slot++)});
+    COLOR[k]=map;
+  }
+}
+const colOf=(k,v)=>`var(--c${COLOR[k].get(v)??7})`;
+
+/* ===================== state ===================== */
+const S={view:'graph',layout:'clusters',group:'actor',sub:'eco',color:'campaign',size:'reports',thread:true,simL:false,labels:true,q:'',f:{},range:null,sel:null,sort:['date',-1],incN:60};
+for(const k in DIMS)S.f[k]=new Set();
+const anyFilter=()=>S.q||S.range||Object.values(S.f).some(s=>s.size);
+function match(d){
+  if(S.q&&!d.search.includes(S.q))return false;
+  for(const k in S.f){const s=S.f[k];if(s.size&&!d.v[k].some(x=>s.has(x)))return false}
+  if(S.range&&(d.t0>S.range[1]||d.t1<S.range[0]))return false;
+  return true;
+}
+let ON=new Set();
+function refresh(){ON=new Set(N.filter(match).map(d=>d.id));const rd=$('#railDone');if(rd)rd.textContent=`Show ${ON.size} incident${ON.size===1?'':'s'}`;renderPills();renderFacets();
+  if(S.view==='graph')renderGraph();else if(S.view==='analytics')renderAnalytics();else if(S.view==='incidents')renderIncidents();}
+function toggleF(k,v){const s=S.f[k];s.has(v)?s.delete(v):s.add(v);refresh()}
+
+/* ===================== load ===================== */
+function load(text,preview){
+  const rows=d3.csvParse(text.replace(/^﻿/,''));
+  const miss=COLS.filter(c=>!rows.columns.includes(c));
+  if(miss.length){showBanner(`This CSV is missing columns: ${miss.join(', ')}`);return}
+  const b=build(rows);N=b.incidents;NREP=b.nReports;computeCats();
+  N.forEach(d=>d.r=radius(d));
+  S.sel=null;for(const k in S.f)S.f[k].clear();S.range=null;
+  showBanner(preview?`Previewing ${preview} locally (${N.length} incidents). Reload the page to return to the published data.`:'');
+  $('#brandSub').textContent=`${N.length} incidents · ${NREP} reports · updated ${fD(d3.max(N,d=>d.t1))}`;
+  initControls();if(sim){sim.nodes(N);layout()}else initGraph();renderData();route();
+}
+function showBanner(t){$('#banner').textContent=t;$('#banner').classList.toggle('on',!!t)}
+fetch('incidents.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>load(t)).catch(()=>showBanner('Could not load incidents.csv'));
+
+/* ===================== controls ===================== */
+let controlsBound=false,railOpen=()=>{};
+function initControls(){
+  const opts=(sel,none)=>(none?'<option value="none">Nothing</option>':'')+Object.entries(DIMS).map(([k,l])=>`<option value="${k}"${k===sel?' selected':''}>${l}</option>`).join('');
+  $('#selGroup').innerHTML=opts(S.group);$('#selSub').innerHTML=opts(S.sub,true);$('#selSub').value=S.sub;$('#selColor').innerHTML=opts(S.color);
+  if(controlsBound)return;controlsBound=true;
+  $('#selGroup').onchange=e=>{S.group=e.target.value;if(S.sub===S.group)S.sub='none',$('#selSub').value='none';layout()};
+  $('#selSub').onchange=e=>{S.sub=e.target.value;layout()};
+  $('#selColor').onchange=e=>{S.color=e.target.value;renderGraph()};
+  $('#selSize').onchange=e=>{S.size=e.target.value;N.forEach(d=>d.r=radius(d));layout(true)};
+  $('#segLayout').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.layout=b.dataset.v;$$('#segLayout button').forEach(x=>x.setAttribute('aria-pressed',x===b));layout()};
+  const tg=(id,k)=>$(id).onclick=e=>{S[k]=!S[k];e.currentTarget.setAttribute('aria-pressed',S[k]);renderGraph()};
+  tg('#togThread','thread');tg('#togSim','simL');tg('#togLabels','labels');
+  $('#reset').onclick=clearAll;
+  let qt;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim().toLowerCase();refresh()},140)};
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}if(e.key==='Escape'){if($('#rail').classList.contains('open')&&innerWidth<=900)railOpen(false);else select(null)}});
+  $('#facets').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)toggleF(b.dataset.k,b.dataset.v)});
+  $('#pills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)return clearAll();if(b.dataset.q!==undefined){S.q='';$('#q').value=''}else if(b.dataset.range){S.range=null;tlBrushClear()}else toggleF(b.dataset.k,b.dataset.v);refresh()});
+  const setRail=o=>{$('#rail').classList.toggle('open',o);$('#scrim').classList.toggle('on',o);$('#ctlBtn').setAttribute('aria-expanded',o);if(o)$('#railClose').focus()};
+  railOpen=setRail;
+  $('#ctlBtn').onclick=()=>setRail(!$('#rail').classList.contains('open'));
+  $('#railClose').onclick=$('#scrim').onclick=()=>{setRail(false);$('#ctlBtn').focus()};
+  $('#railDone').onclick=()=>setRail(false);
+  $('#csvIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{load(r.result,f.name);location.hash='graph'};r.readAsText(f)};
+  $('#incTbl thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;S.sort=[k,S.sort[0]===k?-S.sort[1]:(k==='date'||k==='reports'?-1:1)];renderIncidents()};
+  $('#incMore').onclick=()=>{S.incN+=200;renderIncidents()};
+  window.addEventListener('hashchange',route);
+}
+function clearAll(){S.q='';$('#q').value='';for(const k in S.f)S.f[k].clear();S.range=null;tlBrushClear();refresh()}
+function renderPills(){
+  const p=[];if(S.q)p.push(`<span class="pill"><b>Search</b>${esc(S.q)}<button data-q="" aria-label="Remove search">×</button></span>`);
+  for(const k in S.f)for(const v of S.f[k])p.push(`<span class="pill"><b>${DIMS[k]}</b>${esc(short(v))}<button data-k="${k}" data-v="${esc(v)}" aria-label="Remove filter">×</button></span>`);
+  if(S.range)p.push(`<span class="pill"><b>Time</b>${fD(S.range[0])} – ${fD(S.range[1])}<button data-range="1" aria-label="Remove time filter">×</button></span>`);
+  const el=$('#pills');el.innerHTML=p.length?`<span class="meta num">${ON.size}/${N.length}</span>`+p.join('')+`<button class="linkbtn" data-all="1">Clear all</button>`:'';
+  el.classList.toggle('on',p.length>0);document.documentElement.style.setProperty('--pillh',p.length?el.offsetHeight+'px':'0px');
+}
+const FACET_ORDER=['actor','campaign','eco','entry','target','tech','impact','vendor','category','quarter'];
+function renderFacets(){
+  const openNow=new Set($$('#facets details[open]').map(d=>d.dataset.k));if(!$('#facets').children.length)openNow.add('actor');
+  $('#facets').innerHTML=FACET_ORDER.map(k=>{const sel=S.f[k];
+    const rows=CATS[k].map(v=>{const n=N.filter(d=>ON.has(d.id)&&d.v[k].includes(v)).length;return`<button class="opt${n?'':' zero'}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${sel.has(v)}"><i></i><span>${esc(short(v))}</span><span class="num">${n}</span></button>`}).join('');
+    return`<details class="facet" data-k="${k}"${openNow.has(k)?' open':''}><summary>${DIMS[k]}${sel.size?`<em>${sel.size}</em>`:''}</summary><div class="opts">${rows}</div></details>`}).join('');
+}
+
+/* ===================== routing ===================== */
+function route(){
+  const h=location.hash.slice(1)||'graph';let v=h,inc=null;
+  if(h.startsWith('i-')){v='graph';inc=N.find(d=>'i-'+d.slug===h)}
+  if(!['graph','analytics','incidents','data'].includes(v))v='graph';
+  S.view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  $$('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  refresh();
+  if(v==='graph'){resizeGraph();if(pendingFit&&autoFit)fit(false);if(inc)select(inc,true);else if(S.sel&&!h.startsWith('i-'))select(null,true)}
+}
+
+/* ===================== graph ===================== */
+let gAxis,svg,gz,zoom,sim,W=900,H=600,groups=[],lanes=null,gHull,gLane,gThr,gSim,gNode,gLab,gHalo,tip=$('#tip');
+function radius(d){switch(S.size){case'reports':return 4+3.3*Math.sqrt(d.reports.length);case'reach':return d.reach?4+Math.log10(d.reach)*1.7:4.5;case'tech':return 4+2*Math.sqrt(d.v.tech[0]==='No technique tagged'?0:d.v.tech.length)*1.6;default:return 6}}
+function initGraph(){
+  svg=d3.select('#map');gz=svg.append('g');
+  gLane=gz.append('g');gHull=gz.append('g');gThr=gz.append('g');gSim=gz.append('g');gHalo=gz.append('g');gNode=gz.append('g');gLab=gz.append('g');gAxis=svg.append('g').attr('class','axis');
+  zoom=d3.zoom().scaleExtent([.2,8]).on('zoom',e=>{ZT=e.transform;gz.attr('transform',ZT).style('--k',ZT.k);gNode.selectAll('circle').attr('r',vr);placeLabels();placeLanes();if(e.sourceEvent)autoFit=false}).on('end',()=>{renderLabels();declutter()});svg.call(zoom).on('dblclick.zoom',null);
+  svg.on('click',e=>{if(e.target===svg.node())select(null)});
+  $('#zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.4);
+  $('#zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.4);
+  $('#zfit').onclick=()=>fit(true);
+  sim=d3.forceSimulation(N).velocityDecay(.38).alphaDecay(.028).force('collide',d3.forceCollide(d=>d.r+1.5).iterations(2)).on('tick',tick).on('end',()=>{declutter();if(autoFit)fit(true)});
+  new ResizeObserver(resizeGraph).observe($('#stage'));
+  initTimeline();
+}
+function resizeGraph(){if(!svg)return;const b=$('#stage').getBoundingClientRect();if(!b.width)return;if(Math.abs(b.width-W)<4&&Math.abs(b.height-H)<4&&groups.length+(lanes?1:0))return;W=b.width;H=b.height;layout()}
+function topN(k,n){const c=d3.rollups(N,v=>v.length,d=>d.p[k]).sort((a,b)=>(GREY.has(a[0])-GREY.has(b[0]))||(b[1]-a[1]));if(k==='quarter')c.sort((a,b)=>a[0].localeCompare(b[0]));return c.length>n?c.slice(0,n-1).map(x=>x[0]):c.map(x=>x[0])}
+function layout(soft){
+  if(!sim||!W)return;
+  gLane.selectAll('*').remove();gAxis.selectAll('*').remove();
+  if(S.layout==='swim'){
+    groups=[];const keep=topN(S.group,W<600?7:10);const laneOf=d=>keep.includes(d.p[S.group])?d.p[S.group]:'Other';
+    const names=[...keep];if(N.some(d=>laneOf(d)==='Other'))names.push('Other');
+    const top=48,bot=34,bh=(H-top-bot)/names.length,lx=W<600?96:220;
+    const x=d3.scaleTime().domain(d3.extent(N,d=>d.t0)).range([lx,W-24]).nice();
+    lanes={names,x,y:k=>top+bh*(names.indexOf(k)+.5)};
+    names.forEach((k,i)=>{gLane.append('line').attr('class','lane').attr('x1',-1e4).attr('x2',1e4).attr('y1',top+bh*i).attr('y2',top+bh*i);
+      gLane.append('text').attr('class','lanelab').datum(top+bh*i).text(short(k).slice(0,W<600?12:32)+'  '+N.filter(d=>laneOf(d)===k).length)});
+    lanes.bot=bot;placeLanes();
+    N.forEach(d=>{d.tx=x(d.t0);d.ty=lanes.y(laneOf(d))});
+    sim.force('x',d3.forceX(d=>d.tx).strength(.9)).force('y',d3.forceY(d=>d.ty).strength(.12));
+  }else{
+    lanes=null;
+    const sub=S.sub==='none'?null:S.sub;
+    const root={children:d3.groups(N,d=>d.p[S.group]).map(([k,v])=>({k,children:sub?d3.groups(v,d=>d.p[sub]).map(([s,w])=>({k:s,nodes:w,value:d3.sum(w,d=>(d.r+2.5)**2)})):[{k:null,nodes:v,value:d3.sum(v,d=>(d.r+2.5)**2)}]}))};
+    const h=d3.hierarchy(root).sum(d=>d.value||0).sort((a,b)=>b.value-a.value);
+    d3.pack().size([W,H]).radius(d=>Math.sqrt(d.value)*1.18).padding(d=>d.depth===0?44:(sub?10:0))(h);
+    const cx=W/2,cy=H/2,spread=Math.max(0,Math.min(1.1,W/H-1));
+    groups=h.children.map(c=>({key:c.data.k,dx:(c.x-cx)*spread,nodes:c.leaves().flatMap(l=>l.data.nodes),subs:sub?c.leaves().map(l=>({key:l.data.k,nodes:l.data.nodes})):[]}));
+    h.children.forEach((c,i)=>c.leaves().forEach(l=>l.data.nodes.forEach(d=>{d.tx=l.x+groups[i].dx;d.ty=l.y})));
+    sim.force('x',d3.forceX(d=>d.tx).strength(.16)).force('y',d3.forceY(d=>d.ty).strength(.16));
+  }
+  sim.force('collide').radius(d=>d.r+1.5);
+  autoFit=true;sim.alpha(soft?.5:.9).restart();renderGraph();
+}
+function hullPath(ns,pad){const pts=[];ns.forEach(d=>{const r=d.r+pad;for(let a=0;a<10;a++)pts.push([d.x+r*Math.cos(a*Math.PI/5),d.y+r*Math.sin(a*Math.PI/5)])});const h=d3.polygonHull(pts);return h?d3.line().curve(d3.curveCatmullRomClosed.alpha(.7))(h):''}
+let tickN=0,autoFit=true,pendingFit=false;
+function fit(anim){
+  if(!N.length||!W)return;const top=52,bot=8,side=16,lw=(!legMin&&W>900&&!lanes)?250:0;
+  let x0=d3.min(N,d=>d.x-d.r),x1=d3.max(N,d=>d.x+d.r),y0=d3.min(N,d=>d.y-d.r)-(lanes?0:46),y1=d3.max(N,d=>d.y+d.r)+(lanes?0:24);
+  if(lanes){x0=0;x1=W;y0=0;y1=H}
+  const k=Math.min((W-2*side-lw)/(x1-x0),(H-top-bot)/(y1-y0),2.4),t=d3.zoomIdentity.translate(lw+(W-lw)/2-k*(x0+x1)/2,top+(H-top-bot)/2-k*(y0+y1)/2).scale(k);
+  const vis=S.view==='graph'&&svg.node().clientWidth>0;if(!vis){pendingFit=true;return}pendingFit=false;
+  (anim?svg.transition().duration(600):svg).call(zoom.transform,t);
+}
+function declutter(){
+  const items=[];const push=(sel,pr)=>sel.each(function(){const o=+getComputedStyle(this).opacity;items.push([this,pr])});
+  push(gHull.selectAll('.glabel'),0);push(gLab.selectAll('text'),1);push(gHull.selectAll('.slabel'),2);
+  const placed=[];
+  items.forEach(([el,pr])=>{let b;try{b=el.getBBox()}catch(e){return}if(!b.width){el.style.opacity=0;return}
+    const hit=placed.some(p=>b.x<p.x+p.width+2&&b.x+b.width+2>p.x&&b.y<p.y+p.height&&b.y+b.height>p.y);
+    el.style.opacity=hit?0:'';if(!hit)placed.push(b)});
+}
+let ZT=d3.zoomIdentity;
+const vr=d=>d.r/(ZT.k>1?Math.sqrt(ZT.k):1);   // zoom-in grows dots by sqrt(k), so spacing outpaces size and labels get room
+function placeLanes(){
+  if(!lanes||!gAxis)return;const k=ZT.k;
+  gLane.selectAll('.lanelab').attr('x',ZT.invertX(12)).attr('y',t=>t+16/k);
+  gAxis.attr('transform',`translate(0,${H-lanes.bot+4})`).call(d3.axisBottom(ZT.rescaleX(lanes.x)).ticks(W<600?4:9).tickFormat(d3.timeFormat("%b '%y")).tickSizeOuter(0));
+}
+function placeLabels(fromTick){
+  if(!gLab)return;const k=ZT.k,flip=d=>ZT.applyX(d.x)>W-230;
+  gLab.selectAll('text').attr('text-anchor',d=>flip(d)?'end':'start').attr('x',d=>flip(d)?d.x-vr(d)-5/k:d.x+vr(d)+5/k).attr('y',d=>d.y+4/k);
+  if(!fromTick&&!lanes)gHull.selectAll('g.g').each(function(g){const s=d3.select(this);
+    s.select('.glabel').attr('y',d3.min(g.nodes,d=>d.y-d.r)-20-7/k);s.selectAll('.slabel').attr('y',x=>d3.max(x.nodes,d=>d.y+d.r)+3+10/k)});
+}
+function renderLabels(){
+  if(!gLab)return;const sel=S.sel,k=ZT.k;
+  // more room on screen when zoomed in, so offer more candidates; declutter keeps only the ones that fit
+  const n=(W<600?4:10)*(k<1.3?1:k<2?3:k<3.5?8:99);
+  const lab=sel?[sel,...sel.near.slice(0,3).map(([b])=>b)]:S.labels?N.filter(d=>ON.has(d.id)).sort((a,b)=>b.reports.length-a.reports.length||(b.reach||0)-(a.reach||0)).slice(0,n):[];
+  gLab.selectAll('text').data(lab,d=>d.id).join('text').attr('class','nlabel').text(d=>short(d.name).slice(0,40));
+  placeLabels(true);
+}
+function tick(){
+  tickN++;if(tickN%12===0)declutter();
+  if(!lanes&&(tickN%2===0||sim.alpha()<.05)){
+    gHull.selectAll('g.g').each(function(g){const s=d3.select(this);s.select('.hull0').attr('d',hullPath(g.nodes,9));s.select('.hull1').attr('d',hullPath(g.nodes,20));
+      s.select('.glabel').attr('x',d3.mean(g.nodes,d=>d.x)).attr('y',d3.min(g.nodes,d=>d.y-d.r)-20-7/ZT.k);
+      s.selectAll('.slabel').attr('x',x=>d3.mean(x.nodes,d=>d.x)).attr('y',x=>d3.max(x.nodes,d=>d.y+d.r)+3+10/ZT.k)});
+  }
+  gNode.selectAll('circle').attr('cx',d=>d.x).attr('cy',d=>d.y);
+  gHalo.selectAll('circle').attr('cx',d=>d.x).attr('cy',d=>d.y);
+  gThr.selectAll('path').attr('d',l=>{const a=l.a,b=l.b,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return`M${a.x},${a.y}Q${mx-dy*.18},${my+dx*.18} ${b.x},${b.y}`});
+  gSim.selectAll('line').attr('x1',l=>l.a.x).attr('y1',l=>l.a.y).attr('x2',l=>l.b.x).attr('y2',l=>l.b.y);
+  placeLabels(true);
+}
+function threads(){const out=[];CATS.campaign.filter(c=>!GREY.has(c)).forEach(c=>{const m=N.filter(d=>d.v.campaign.includes(c)).sort((a,b)=>a.t0-b.t0);for(let i=1;i<m.length;i++)out.push({c,a:m[i-1],b:m[i]})});return out}
+function simLinks(){const seen=new Set(),out=[];N.forEach(a=>a.near.slice(0,2).forEach(([b,s])=>{if(s<.5)return;const k=a.id<b.id?a.id+b.id:b.id+a.id;if(seen.has(k))return;seen.add(k);out.push({a,b})}));return out}
+function renderGraph(){
+  if(!svg)return;
+  const sel=S.sel,near=sel?new Set([sel.id,...sel.near.slice(0,5).map(([b])=>b.id),...N.filter(d=>d.v.campaign.some(c=>!GREY.has(c)&&sel.v.campaign.includes(c))).map(d=>d.id)]):null;
+  const cls=d=>!ON.has(d.id)?'dim':near&&!near.has(d.id)?'fade':'';
+  // hulls
+  const gs=gHull.selectAll('g.g').data(lanes?[]:groups,g=>g.key).join(en=>{const g=en.append('g').attr('class','g');g.append('path').attr('class','hull1');g.append('path').attr('class','hull0');g.append('text').attr('class','glabel').attr('text-anchor','middle');return g});
+  gs.select('.glabel').html(g=>`${esc(short(g.key)).slice(0,W<600?26:44)} <tspan class="n">${g.nodes.filter(d=>ON.has(d.id)).length}/${g.nodes.length}</tspan>`);
+  gs.each(function(g){d3.select(this).selectAll('.slabel').data(g.subs.filter(s=>s.nodes.length>=(W<600?8:4)),s=>s.key).join('text').attr('class','slabel').attr('text-anchor','middle').text(s=>`${short(s.key).slice(0,24)} · ${s.nodes.length}`)});
+  gs.select('.hull0').style('stroke',g=>S.color===S.group&&COLOR[S.group].get(g.key)!==7?colOf(S.group,g.key):null);
+  // threads
+  gThr.selectAll('path').data(S.thread?threads():[]).join('path').attr('class',l=>{const on=ON.has(l.a.id)&&ON.has(l.b.id);const hi=sel&&sel.v.campaign.includes(l.c);return`thread${!on||(sel&&!hi)?' dim':''}${hi?' hi':''}`}).style('stroke',l=>colOf('campaign',l.c));
+  gSim.selectAll('line').data(S.simL||sel?simLinks().filter(l=>S.simL?true:(l.a===sel||l.b===sel)):[]).join('line').attr('class',l=>`sim${sel&&(l.a===sel||l.b===sel)?' hi':''}`).style('opacity',l=>ON.has(l.a.id)&&ON.has(l.b.id)?null:.05);
+  gNode.selectAll('circle').data(N,d=>d.id).join(en=>en.append('circle').attr('cx',W/2).attr('cy',H/2).attr('r',0).attr('tabindex',0)
+      .on('mousemove',showTip).on('mouseleave',()=>tip.style.opacity=0).on('click',(e,d)=>{e.stopPropagation();select(d)}).on('keydown',(e,d)=>{if(e.key==='Enter')select(d)}))
+    .attr('class',d=>`node ${cls(d)}${d.overview?' ov':''}${S.size==='reach'&&!d.reach?' hollow':''}${sel===d?' sel':''}`)
+    .style('fill',d=>colOf(S.color,d.p[S.color])).style('stroke',d=>S.size==='reach'&&!d.reach?colOf(S.color,d.p[S.color]):null)
+    .attr('aria-label',d=>d.name).attr('r',vr);
+  gHalo.selectAll('circle').data(sel?[sel]:[]).join(en=>{const c=en.append('circle').attr('class','halo');c.append('animate').attr('attributeName','r').attr('values','12;26;12').attr('dur','2.4s').attr('repeatCount','indefinite');c.append('animate').attr('attributeName','stroke-opacity').attr('values','.6;0;.6').attr('dur','2.4s').attr('repeatCount','indefinite');return c});
+  renderLabels();
+  renderHud();renderLegend();renderTimeline();tick();declutter();
+}
+function renderHud(){
+  const camps=new Set(N.filter(d=>ON.has(d.id)).flatMap(d=>d.v.campaign).filter(c=>!GREY.has(c)));
+  const rep=d3.sum(N.filter(d=>ON.has(d.id)),d=>d.reports.length);
+  $('#hud').innerHTML=`<span class="chip"><b class="num">${ON.size}</b> incidents</span><span class="chip" style="${W<520?'display:none':''}"><b class="num">${rep}</b> reports</span><span class="chip" style="${W<520?'display:none':''}"><b class="num">${camps.size}</b> campaigns</span><span class="chip" style="${W<700?'display:none':''}">${S.layout==='swim'?'Lanes':'Clusters'}: <b>${DIMS[S.group]}</b>${S.layout==='clusters'&&S.sub!=='none'?` › <b>${DIMS[S.sub]}</b>`:''}</span>`;
+}
+let legMin=innerWidth<700;
+function renderLegend(){
+  const k=S.color,m=COLOR[k],buckets=new Map();
+  CATS[k].forEach(v=>{const s=m.get(v)??7;if(!buckets.has(s))buckets.set(s,[]);buckets.get(s).push(v)});
+  const items=[...buckets.entries()].sort((a,b)=>a[0]-b[0]).map(([s,vs])=>{const n=N.filter(d=>ON.has(d.id)&&vs.includes(d.p[k])).length;const tot=N.filter(d=>vs.includes(d.p[k])).length;if(!tot)return'';
+    const label=vs.length===1?short(vs[0]):`Other (${vs.length})`;const off=S.f[k].size&&!vs.some(v=>S.f[k].has(v));
+    return`<button class="lg${off?' off':''}" data-vs="${esc(JSON.stringify(vs))}" title="${esc(vs.join(', '))}"><i style="background:var(--c${s})"></i><span>${esc(label)}</span><span class="num">${n}</span></button>`}).join('');
+  $('#legend').className='legend'+(legMin?' min':'');
+  $('#legend').innerHTML=`<h5><span>Colour · ${DIMS[k]}</span><button aria-label="Collapse legend">${legMin?'+':'–'}</button></h5><div class="items">${items}</div>`;
+  $('#legend h5 button').onclick=()=>{legMin=!legMin;renderLegend();if(autoFit)fit(true)};
+  $$('#legend .lg').forEach(b=>b.onclick=()=>{const vs=JSON.parse(b.dataset.vs),s=S.f[k],all=vs.every(v=>s.has(v));vs.forEach(v=>all?s.delete(v):s.add(v));refresh()});
+}
+function showTip(e,d){
+  const b=$('#stage').getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(short(d.name))}</b><span>${fD(d.t0)}${d.last!==d.first?' → '+fD(d.t1):''}</span><br>${esc(d.p.actor)} · ${esc(d.v.eco.join(', '))}<br><span>${d.reports.length} report${d.reports.length>1?'s':''} · ${esc(d.vendors.join(', '))}</span>${d.reachText?`<br><span>Reach</span> ${esc(d.reachText)}`:''}`;
+  let x=e.clientX-b.left+14,y=e.clientY-b.top+14;if(x>b.width-310)x-=320;if(y>b.height-120)y-=130;tip.style.left=x+'px';tip.style.top=y+'px';tip.style.opacity=1;
+}
+
+/* ===================== drawer ===================== */
+function select(d,fromRoute){
+  S.sel=d;tip.style.opacity=0;const dr=$('#drawer');
+  if(!d){dr.classList.remove('open');if(!fromRoute&&location.hash.startsWith('#i-'))history.replaceState(null,'','#graph');renderGraph();return}
+  if(S.view!=='graph'){location.hash='i-'+d.slug;return}
+  const tag=(k,v)=>`<button class="tag" data-k="${k}" data-v="${esc(v)}" title="Filter by ${esc(DIMS[k])}"><i style="background:${colOf(k,v)}"></i>${esc(short(v))}</button>`;
+  const camp=N.filter(x=>x!==d&&x.v.campaign.some(c=>!GREY.has(c)&&d.v.campaign.includes(c))).sort((a,b)=>b.t0-a.t0);
+  const rel=(x,n)=>`<button class="rel" data-id="${esc(x.id)}"><i style="background:${colOf(S.color,x.p[S.color])}"></i><span>${esc(short(x.name))}</span><span class="num">${n}</span></button>`;
+  dr.innerHTML=`<button class="x" aria-label="Close">×</button>
+   <div class="meta num">${esc(d.id)}</div><h2>${esc(d.name)}</h2>
+   <div class="meta">${fD(d.t0)}${d.last!==d.first?' → '+fD(d.t1):''} · ${esc(d.category)}</div>
+   <dl class="grid2">
+    <dt>Campaign</dt><dd class="tags">${d.v.campaign.map(v=>tag('campaign',v)).join('')}</dd>
+    <dt>Actor type</dt><dd class="tags">${tag('actor',d.p.actor)}</dd>
+    <dt>Actor, as reported</dt><dd>${esc(d.actor)}</dd>
+    <dt>Initial access</dt><dd class="tags">${tag('entry',d.p.entry)}</dd>
+    <dt>Ecosystems</dt><dd class="tags">${d.v.eco.map(v=>tag('eco',v)).join('')}</dd>
+    <dt>Target</dt><dd class="tags">${d.v.target.map(v=>tag('target',v)).join('')}</dd>
+    ${d.reachText?`<dt>Reach</dt><dd class="num">${esc(d.reachText)}</dd>`:''}
+   </dl>
+   <div class="sec"><h3>Attack vector</h3><p style="margin:0">${esc(d.vector)}</p></div>
+   <div class="sec"><h3>Impact</h3><p style="margin:0 0 8px">${esc(d.impact)}</p><div class="tags">${d.v.impact.map(v=>tag('impact',v)).join('')}</div></div>
+   <div class="sec"><h3>Techniques</h3><div class="tags">${d.v.tech.map(v=>tag('tech',v)).join('')}</div></div>
+   <div class="sec"><h3>Artifacts</h3><p style="margin:0">${esc(d.artifacts)}</p></div>
+   <div class="sec"><h3>Source reports · ${d.reports.length}</h3>${d.reports.map(r=>`<a class="rep" href="${esc(r.u)}" target="_blank" rel="noopener"><strong>${esc(r.t)}</strong><span>${esc(r.s)} · ${fD(parse(r.d))} ↗</span></a>`).join('')}</div>
+   ${camp.length?`<div class="sec"><h3>Same campaign · ${camp.length}</h3>${camp.slice(0,15).map(x=>rel(x,x.first)).join('')}</div>`:''}
+   <div class="sec"><h3>Closest look-alikes</h3>${d.near.slice(0,5).map(([x,s])=>rel(x,Math.round(s*100)+'%')).join('')}</div>
+   <div class="sec"><button class="btn" id="cp">Copy link to this incident</button> <span class="meta" id="cpm"></span></div>`;
+  dr.classList.add('open');dr.scrollTop=0;
+  dr.querySelector('.x').onclick=()=>select(null);
+  dr.querySelectorAll('.rel').forEach(b=>b.onclick=()=>select(N.find(x=>x.id===b.dataset.id)));
+  dr.querySelectorAll('.tag').forEach(b=>b.onclick=()=>toggleF(b.dataset.k,b.dataset.v));
+  $('#cp').onclick=async()=>{const u=location.href.split('#')[0]+'#i-'+d.slug;try{await navigator.clipboard.writeText(u);$('#cpm').textContent='Copied'}catch(e){$('#cpm').textContent='#i-'+d.slug}};
+  if(!fromRoute&&location.hash!=='#i-'+d.slug)history.replaceState(null,'','#i-'+d.slug);
+  renderGraph();
+}
+
+/* ===================== timeline strip ===================== */
+let tl,tlx,brush;
+function initTimeline(){tl=d3.select('#tl');brush=d3.brushX().on('end',e=>{if(!e.sourceEvent)return;S.range=e.selection?e.selection.map(tlx.invert):null;$('#stripHint').textContent=S.range?`${fD(S.range[0])} – ${fD(S.range[1])}`:'Incidents per month · drag to filter time';refresh()});new ResizeObserver(()=>renderTimeline()).observe($('#tl'))}
+function tlBrushClear(){if(tl)tl.select('.brush').call(brush.move,null);$('#stripHint').textContent='Incidents per month · drag to filter time'}
+function monthly(k,el,showBrush){
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!N.length)return null;
+  const m={l:34,r:12,t:showBrush?20:8,b:20},svg=d3.select(el);
+  const months=d3.timeMonths(d3.timeMonth.floor(d3.min(N,d=>d.t0)),d3.timeMonth.offset(d3.timeMonth.floor(d3.max(N,d=>d.t0)),1));
+  const x=d3.scaleTime().domain([months[0],d3.timeMonth.offset(months.at(-1),1)]).range([m.l,w-m.r]);
+  const slots=[...new Set(CATS[k].map(v=>COLOR[k].get(v)??7))].sort((a,b)=>a-b);
+  const rows=months.map(mo=>{const o={mo};slots.forEach(s=>o[s]=0);N.forEach(d=>{if(ON.has(d.id)&&+d3.timeMonth.floor(d.t0)===+mo)o[COLOR[k].get(d.p[k])??7]++});return o});
+  const st=d3.stack().keys(slots)(rows);
+  const y=d3.scaleLinear().domain([0,Math.max(4,d3.max(months,mo=>N.filter(d=>+d3.timeMonth.floor(d.t0)===+mo).length))]).range([h-m.b,m.t]).nice();
+  const bw=Math.max(2,(w-m.l-m.r)/months.length-3);
+  let g=svg.select('g.bars');if(g.empty()){svg.append('g').attr('class','axis y');g=svg.append('g').attr('class','bars');svg.append('g').attr('class','axis x');if(showBrush)svg.append('g').attr('class','brush')}
+  g.selectAll('g').data(st,s=>s.key).join('g').style('fill',s=>`var(--c${s.key})`).selectAll('rect').data(s=>s).join('rect')
+    .attr('x',d=>x(d.data.mo)+1.5).attr('width',bw).attr('y',d=>y(d[1])).attr('height',d=>Math.max(0,y(d[0])-y(d[1])-(d[1]>d[0]?1:0))).attr('rx',1.5);
+  svg.select('.axis.x').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(w<600?4:d3.timeMonth.every(w<1000?3:2)).tickFormat(d3.timeFormat("%b '%y")).tickSizeOuter(0));
+  svg.select('.axis.y').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(w-m.l-m.r))).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke-opacity',.35));
+  return x;
+}
+function renderTimeline(){if(!tl||S.view!=='graph')return;const x=monthly(S.color,$('#tl'),true);if(!x)return;tlx=x;const el=$('#tl');brush.extent([[34,14],[el.clientWidth-12,el.clientHeight-20]]);tl.select('.brush').call(brush);if(S.range)tl.select('.brush').call(brush.move,S.range.map(tlx))}
+
+/* ===================== analytics ===================== */
+function bars(el,k,limit){
+  const V=N.filter(d=>ON.has(d.id)),c=CATS[k].map(v=>[v,V.filter(d=>d.v[k].includes(v)).length]).sort((a,b)=>b[1]-a[1]).slice(0,limit||99),mx=d3.max(c,x=>x[1])||1;
+  el.innerHTML=c.map(([v,n])=>`<button class="brow" data-k="${k}" data-v="${esc(v)}" aria-pressed="${S.f[k].has(v)}"><span class="tr"><span class="fl" style="width:${n/mx*100}%"></span><span class="tx">${esc(short(v))}</span></span><span class="num">${n}</span></button>`).join('');
+}
+function renderAnalytics(){
+  const V=N.filter(d=>ON.has(d.id));const pct=f=>V.length?Math.round(V.filter(f).length/V.length*100)+'%':'–';
+  $('#anTitle').textContent=anyFilter()?`Analytics · ${V.length} of ${N.length} incidents`:`Analytics · all ${N.length} incidents`;
+  $('#kpis').innerHTML=[[V.length,'Incidents'],[d3.sum(V,d=>d.reports.length),'Vendor reports'],[new Set(V.flatMap(d=>d.v.campaign).filter(c=>!GREY.has(c))).size,'Named campaigns'],[pct(d=>d.v.impact.includes('Credential & secret theft')),'Steal credentials or secrets'],[pct(d=>d.v.eco.includes('npm')),'Involve npm'],[pct(d=>d.p.actor==='Unattributed'),'Unattributed']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#volSub').textContent=`Stacked by ${DIMS[S.color].toLowerCase()} (change "Colour by" on the Graph tab). Counted by month first reported.`;
+  monthly(S.color,$('#volFig svg'),false);
+  const m=COLOR[S.color],bk=new Map();CATS[S.color].forEach(v=>{const s=m.get(v)??7;if(!bk.has(s))bk.set(s,[]);bk.get(s).push(v)});
+  $('#volLegend').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px 14px">${[...bk].sort((a,b)=>a[0]-b[0]).map(([s,vs])=>`<span class="lg" style="cursor:default"><i style="background:var(--c${s})"></i><span>${esc(vs.length===1?short(vs[0]):'Other ('+vs.length+')')}</span><span></span></span>`).join('')}</div>`;
+  // heatmap
+  const techs=CATS.tech.filter(t=>!GREY.has(t)),ecos=CATS.eco.slice(0,9);
+  const cnt=(t,e)=>V.filter(d=>d.v.tech.includes(t)&&d.v.eco.includes(e)).length;
+  const mx=d3.max(techs.flatMap(t=>ecos.map(e=>cnt(t,e))))||1;
+  const shade=n=>n===0?['var(--bg)','var(--faint)']:n/mx<.2?['var(--h1)','#c9d6e2']:n/mx<.45?['var(--h2)','#fff']:n/mx<.75?['var(--h3)','#fff']:['var(--h4)','#0b1015'];
+  const hm=$('#heat');hm.style.gridTemplateColumns=`minmax(170px,1.6fr) repeat(${ecos.length},minmax(54px,1fr))`;
+  hm.innerHTML=`<div></div>${ecos.map(e=>`<div class="h">${esc(e)}</div>`).join('')}`+techs.map(t=>`<div class="r">${esc(t)}</div>`+ecos.map(e=>{const n=cnt(t,e),[bg,fg]=shade(n);return`<button style="background:${bg};color:${fg}" data-t="${esc(t)}" data-e="${esc(e)}" title="${esc(t)} in ${esc(e)}: ${n}">${n||''}</button>`}).join('')).join('');
+  bars($('#bActor'),'actor');bars($('#bEntry'),'entry');bars($('#bTarget'),'target');bars($('#bImpact'),'impact');
+  const camps=CATS.campaign.filter(c=>!GREY.has(c)).map(c=>{const m=V.filter(d=>d.v.campaign.includes(c));if(!m.length)return null;const tc=d3.rollups(m.flatMap(d=>d.v.tech),v=>v.length,x=>x).sort((a,b)=>b[1]-a[1]);
+    return`<tr data-c="${esc(c)}"><td><span class="dot" style="background:${colOf('campaign',c)}"></span>${esc(c)}</td><td class="num">${m.length}</td><td class="num">${d3.sum(m,d=>d.reports.length)}</td><td class="num">${d3.min(m,d=>d.first)}</td><td class="num">${d3.max(m,d=>d.last)}</td><td>${esc([...new Set(m.flatMap(d=>d.v.eco))].slice(0,5).join(', '))}</td><td>${esc(tc[0]?.[0]||'')}</td></tr>`}).filter(Boolean);
+  $('#campTbl tbody').innerHTML=camps.join('')||'<tr><td colspan="7" class="meta">No named campaigns in the current view</td></tr>';
+}
+$('#v-analytics').addEventListener('click',e=>{const b=e.target.closest('.brow');if(b)return toggleF(b.dataset.k,b.dataset.v);
+  const c=e.target.closest('#heat button');if(c){S.f.tech.add(c.dataset.t);S.f.eco.add(c.dataset.e);return refresh()}
+  const tr=e.target.closest('#campTbl tr[data-c]');if(tr){S.f.campaign.clear();S.f.campaign.add(tr.dataset.c);location.hash='graph'}});
+new ResizeObserver(()=>{if(S.view==='analytics')monthly(S.color,$('#volFig svg'),false)}).observe($('#volFig'));
+
+/* ===================== incidents table ===================== */
+function renderIncidents(){
+  const [k,dir]=S.sort;const key={date:d=>d.first,name:d=>short(d.name).toLowerCase(),campaign:d=>d.p.campaign,actor:d=>d.p.actor,entry:d=>d.p.entry,reports:d=>d.reports.length}[k];
+  const V=N.filter(d=>ON.has(d.id)).sort((a,b)=>{const x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*dir});
+  $('#incNote').textContent=`${V.length} of ${N.length} incidents match the current filters. Select a row to open it on the graph.`;
+  $$('#incTbl th button').forEach(b=>b.textContent=b.textContent.replace(/ [↑↓]$/,'')+(b.dataset.k===k?(dir>0?' ↑':' ↓'):''));
+  $('#incTbl tbody').innerHTML=V.slice(0,S.incN).map(d=>`<tr data-id="${esc(d.id)}"><td class="num">${d.first}</td><td><span class="dot" style="background:${colOf('campaign',d.p.campaign)}"></span>${esc(short(d.name))}</td><td>${esc(short(d.p.campaign))}</td><td>${esc(d.p.actor)}</td><td>${esc(d.p.entry)}</td><td>${esc(d.v.eco.join(', '))}</td><td class="num">${d.reports.length}</td></tr>`).join('');
+  $('#incMore').style.display=V.length>S.incN?'':'none';
+}
+$('#incTbl tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)location.hash='i-'+N.find(x=>x.id===tr.dataset.id).slug});
+
+/* ===================== data tab ===================== */
+function renderData(){
+  const v=d3.rollups(N.flatMap(d=>d.reports),x=>x.length,r=>r.s).sort((a,b)=>b[1]-a[1]);
+  $('#dataLede').textContent=`${NREP} published write-ups from ${v.length} research teams, ${fD(d3.min(N,d=>d.t0))} to ${fD(d3.max(N,d=>d.t1))}, merged into ${N.length} incident records (${N.filter(d=>d.overview).length} are overviews without an incident ID).`;
+  $('#schema').textContent=COLS.join(', ');
+  $('#srcList').innerHTML=`<table><thead><tr><th>Research team</th><th class="num">Reports</th><th class="num">Incidents</th></tr></thead><tbody>${v.map(([s,n])=>`<tr style="cursor:default"><td>${esc(s)}</td><td class="num">${n}</td><td class="num">${N.filter(d=>d.vendors.includes(s)).length}</td></tr>`).join('')}</tbody></table>`;
+  const list=(t,r)=>`<p><strong>${t}</strong> — ${r.map(x=>esc(x[0])).join(' · ')}</p>`;
+  $('#ruleList').innerHTML=list('Campaign families',RULES.campaigns)+list('Threat actor type (first match, else Unattributed)',RULES.actorTypes)+list('Initial access (first match)',RULES.entry)+list('Target surface',RULES.target)+list('Techniques',RULES.technique)+list('Impact',RULES.impact)+list('Ecosystems (normalised)',RULES.ecosystems);
+}
+}
+</script>
+</body>
+</html>
