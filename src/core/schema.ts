@@ -1,24 +1,6 @@
 import { z } from 'zod'
 
-/** Required CSV columns, in file order. */
-export const COLUMNS = [
-  'Title',
-  'Date',
-  'Category',
-  'Source',
-  'Blog_URL',
-  'Ecosystems',
-  'Artifact_Types',
-  'Incident_Types',
-  'Attack_Vectors',
-  'Incident_Name',
-  'Threat_Actor',
-  'Impact',
-  'Incident_ID',
-] as const
-
-/** Bump when the shape of the published JSON (Incident / meta) changes. */
-export const SCHEMA_VERSION = 1
+export { COLUMNS, SCHEMA_VERSION, type DataMeta, type DataFile } from './meta'
 
 /** Any accepted Incident_ID: uppercase, starts with INC-. */
 export const INCIDENT_ID_RE = /^INC-[A-Z0-9][A-Z0-9.]*(?:-[A-Z0-9.]+)*$/
@@ -68,23 +50,3 @@ export const ReportRowSchema = z.object({
     .refine((s) => s === '' || INCIDENT_ID_RE.test(s), 'must be uppercase and start with INC- (new IDs: INC-YYYY-SLUG)'),
 })
 
-/** Shape of public/data/meta.json. */
-export interface DataMeta {
-  schemaVersion: number
-  generatedAt: string
-  counts: { incidents: number; reports: number; sources: number }
-  dateRange: { first: string; last: string }
-  /** Data files (relative to meta.json). Concatenate their `incidents` arrays. */
-  files: { path: string; incidents: number }[]
-  /** Raw CSV download (relative to meta.json). */
-  csv: string
-  /** Research teams cited, with homepages. */
-  sources: { name: string; url: string }[]
-}
-
-/** Shape of each data file listed in meta.files. */
-export interface DataFile {
-  schemaVersion: number
-  incidents: import('./types').Incident[]
-  nReports: number
-}
