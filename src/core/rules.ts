@@ -93,7 +93,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Account or token takeover',
-      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|taken over|misuse of the|trusted developer account|organization push access|reused (password|credential)|credential reuse|password reset|expired (email )?domain|unexpired access token|compromised (\w+ )?(engineer|developer|maintainer|employee|staff) account|abused an? (npm |github )?token|gained access to (a |the )?[\w' ]{0,30}account/,
+      /account (compromise|(?<!dns |subdomain |resource |bucket )takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|(?<!dangling and |domain |bucket )hijacked|leaked|publisher access|publishing credentials|maintainer credentials|(?<!dns |subdomain |resource |bucket )takeover|taken over|misuse of the|trusted developer account|organization push access|reused (password|credential)|credential reuse|password reset|expired (email )?domain|unexpired access token|compromised (\w+ )?(engineer|developer|maintainer|employee|staff) account|abused an? (npm |github )?token|gained access to (a |the )?[\w' ]{0,30}account/,
     ],
     [
       'Repository tampering',
@@ -130,7 +130,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Account / token takeover',
-      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|github|publisher)|stolen (github |npm )?(token|credential|publish)|hijacked|maintainer credential|publishing credential|leaked|publisher access|takeover|unauthorized access to maintainer|trusted developer account|misuse of the/,
+      /account (compromise|(?<!dns |subdomain |resource |bucket )takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|github|publisher)|stolen (github |npm )?(token|credential|publish)|(?<!dangling and |domain |bucket )hijacked|maintainer credential|publishing credential|leaked|publisher access|(?<!dns |subdomain |resource |bucket )takeover|unauthorized access to maintainer|trusted developer account|misuse of the/,
     ],
     [
       'CI/CD workflow abuse',
@@ -176,7 +176,10 @@ export const RULES: RuleSet = {
     ],
     ['Cryptomining', /crypto-?min|cryptojack|coin ?miner|\bminers?\b|xmrig|monero/],
     ['Payment / card data', /payment|card|stripe|banking/],
-    ['Credential & secret theft', /credential|(?<!im)token|secret|api key|password|\.env|ssh key/],
+    [
+      'Credential & secret theft',
+      /credential|(?<!im)token|secret|api key|password|\.env|ssh key|info(rmation)?[- ]?stealer/,
+    ],
     ['Spam, fraud & redirects', /spam|\bads?\b|ad-fraud|referral|affiliate|redirect|traffic|tracking|scam/],
   ],
 }

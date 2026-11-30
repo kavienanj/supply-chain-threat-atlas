@@ -16,6 +16,7 @@
     { "name": "Sonatype", "url": "https://www.sonatype.com/blog" },
     { "name": "Vapi", "url": "https://vapi.ai/blog" },
     { "name": "Veracode", "url": "https://www.veracode.com/blog" },
-    { "name": "XRP Ledger Foundation", "url": "https://xrpl.org/blog" }
+    { "name": "XRP Ledger Foundation", "url": "https://xrpl.org/blog" },
+    { "name": "Wiz", "url": "https://threats.wiz.io" }
   ]
 }
