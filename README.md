@@ -74,6 +74,10 @@ Hash routing means the site root is the one crawlable page, so `scripts/vite-plu
 
 The absolute site URL comes from `SITE_URL`, which the deploy workflow sets to the Pages URL; otherwise `homepage` in `package.json`. The share image `public/og.png` and app icons are rendered from the built app by `bash scripts/social/render.sh` (needs Chrome and ImageMagick); rerun it when the graph should look different.
 
+## Author
+
+Created by **Kavienan J**: [GitHub @kavienanj](https://github.com/kavienanj) · [X @kavienanj](https://x.com/kavienanj)
+
 ## License
 
 - Code: [MIT](LICENSE).

@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { Issue } from '@/core'
 import { RULES, type Rule } from '@/core/lite'
 import { GitHubIcon } from '../components/GitHubIcon'
+import { XIcon } from '../components/XIcon'
 import { CREATOR, REPO_URL } from '../config'
 import { fmtDate } from '../lib/format'
 import { useAtlas } from '../store'
@@ -40,7 +41,7 @@ function Credits() {
       <Card className="gap-3 py-4">
         <CardContent className="flex items-center gap-3 px-4">
           <img
-            src={`${CREATOR.url}.png?size=96`}
+            src={`${CREATOR.github}.png?size=96`}
             alt=""
             width={48}
             height={48}
@@ -49,9 +50,24 @@ function Credits() {
           <div className="min-w-0">
             <div className="text-xs text-muted-foreground">Created by</div>
             <div className="font-semibold">{CREATOR.name}</div>
-            <a className="text-sm text-primary hover:underline" href={CREATOR.url} {...ext}>
-              {CREATOR.handle}
-            </a>
+            <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+              <a
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+                href={CREATOR.github}
+                {...ext}
+              >
+                <GitHubIcon className="size-3.5" />
+                {CREATOR.handle}
+              </a>
+              <a
+                className="inline-flex items-center gap-1.5 text-primary hover:underline"
+                href={CREATOR.x}
+                {...ext}
+              >
+                <XIcon className="size-3" />
+                {CREATOR.handle}
+              </a>
+            </div>
           </div>
         </CardContent>
       </Card>

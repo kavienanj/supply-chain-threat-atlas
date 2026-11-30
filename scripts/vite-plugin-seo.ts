@@ -14,7 +14,7 @@ export interface SeoOptions {
   /** Absolute URL the site is served from, e.g. https://user.github.io/repo/ */
   siteUrl: string
   repoUrl?: string
-  author?: string
+  creator?: { name: string; handle: string; github: string; x: string }
   dataDir?: string
   /** How many recent incidents to list in the <noscript> summary. */
   noscriptItems?: number
@@ -50,6 +50,8 @@ export function seo(opts: SeoOptions): Plugin {
         const m = data?.meta
         const vars: Record<string, string> = {
           SITE_URL: site,
+          CREATOR_NAME: opts.creator?.name ?? '',
+          CREATOR_HANDLE: opts.creator?.handle ?? '',
           N_INCIDENTS: String(m?.counts.incidents ?? ''),
           N_REPORTS: String(m?.counts.reports ?? ''),
           YEAR_FIRST: m?.dateRange.first.slice(0, 4) ?? '',
@@ -96,7 +98,17 @@ export function seo(opts: SeoOptions): Plugin {
               ],
               license: 'https://creativecommons.org/licenses/by/4.0/',
               isAccessibleForFree: true,
-              ...(opts.author ? { creator: { '@type': 'Person', name: opts.author } } : {}),
+              ...(opts.creator
+                ? {
+                    creator: {
+                      '@type': 'Person',
+                      name: opts.creator.name,
+                      alternateName: opts.creator.handle,
+                      url: opts.creator.github,
+                      sameAs: [opts.creator.github, opts.creator.x],
+                    },
+                  }
+                : {}),
               temporalCoverage: `${meta.dateRange.first}/${meta.dateRange.last}`,
               dateModified: meta.generatedAt.slice(0, 10),
               isBasedOn: meta.sources.map((s) => s.url),
@@ -125,7 +137,12 @@ export function seo(opts: SeoOptions): Plugin {
           `<p>The interactive graph and analytics need JavaScript. The full dataset is available as ` +
           `<a href="data/${esc(meta.csv)}">CSV</a> (CC BY 4.0)` +
           (opts.repoUrl ? ` and on <a href="${esc(opts.repoUrl)}">GitHub</a>` : '') +
-          `.</p><h2>Latest incidents</h2><ul>${items}</ul>`
+          '.</p>' +
+          (opts.creator
+            ? `<p>Created by ${esc(opts.creator.name)}: <a href="${esc(opts.creator.github)}">GitHub</a> · ` +
+              `<a href="${esc(opts.creator.x)}">X</a> (${esc(opts.creator.handle)}).</p>`
+            : '') +
+          `<h2>Latest incidents</h2><ul>${items}</ul>`
 
         const tags: HtmlTagDescriptor[] = [
           {

@@ -11,6 +11,7 @@ import { useAtlas } from '../store'
 import type { View } from '../types'
 import { CommandPalette } from './CommandPalette'
 import { GitHubIcon } from './GitHubIcon'
+import { XIcon } from './XIcon'
 
 const TABS: { v: View; label: string }[] = [
   { v: 'graph', label: 'Graph' },
@@ -88,12 +89,14 @@ function ProjectLinks() {
   return (
     <>
       <a
-        href={CREATOR.url}
+        href={CREATOR.x}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground max-lg:hidden"
+        title={`${CREATOR.name} on X`}
+        className="flex items-center gap-1 px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground max-lg:hidden"
       >
-        {CREATOR.handle}
+        <XIcon className="size-3" />
+        {CREATOR.handle.slice(1)}
       </a>
       {REPO_URL && (
         <Button variant="ghost" size="icon-sm" asChild>

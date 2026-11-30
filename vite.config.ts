@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { seo } from './scripts/vite-plugin-seo.ts'
+import { CREATOR } from './src/creator.ts'
 
 const repoUrl = pkg.repository.url.replace(/^git\+|\.git$/g, '')
 // Exposed to the app as import.meta.env.VITE_REPO_URL (the deploy workflow may override it).
@@ -20,7 +21,7 @@ export default defineConfig({
     seo({
       siteUrl: process.env.SITE_URL || pkg.homepage,
       repoUrl,
-      author: pkg.author,
+      creator: CREATOR,
     }),
   ],
   resolve: {
