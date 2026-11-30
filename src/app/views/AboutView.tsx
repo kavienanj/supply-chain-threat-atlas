@@ -191,7 +191,7 @@ export default function AboutView() {
             .sort((a, b) => b[1].reports - a[1].reports)
             .map(([name, v]) => (
               <TableRow key={name}>
-                <TableCell>
+                <TableCell className="whitespace-normal">
                   {homepage(name) ? (
                     <a
                       href={homepage(name)}
