@@ -3,6 +3,19 @@
   "sources": [
     { "name": "Socket", "url": "https://socket.dev/blog" },
     { "name": "StepSecurity", "url": "https://www.stepsecurity.io/blog" },
-    { "name": "OpenSourceMalware", "url": "https://opensourcemalware.com/blog" }
+    { "name": "OpenSourceMalware", "url": "https://opensourcemalware.com/blog" },
+    { "name": "Aikido", "url": "https://www.aikido.dev/blog" },
+    { "name": "Endor Labs", "url": "https://www.endorlabs.com/learn" },
+    { "name": "ESLint", "url": "https://eslint.org/blog" },
+    { "name": "GitHub Advisory Database", "url": "https://github.com/advisories" },
+    { "name": "Microsoft Defender Security Research Team", "url": "https://www.microsoft.com/en-us/security/blog" },
+    { "name": "npm", "url": "https://blog.npmjs.org" },
+    { "name": "PyPI", "url": "https://blog.pypi.org" },
+    { "name": "Python Software Foundation", "url": "https://mail.python.org/archives/list/security-announce@python.org/" },
+    { "name": "Snyk", "url": "https://snyk.io/blog" },
+    { "name": "Sonatype", "url": "https://www.sonatype.com/blog" },
+    { "name": "Vapi", "url": "https://vapi.ai/blog" },
+    { "name": "Veracode", "url": "https://www.veracode.com/blog" },
+    { "name": "XRP Ledger Foundation", "url": "https://xrpl.org/blog" }
   ]
 }

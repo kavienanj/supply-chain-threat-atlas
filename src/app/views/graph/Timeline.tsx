@@ -15,6 +15,10 @@ const M = { l: 34, r: 12, t: 20, b: 20 }
 const HINT = 'Incidents per month · drag to filter time'
 
 /** Stacked monthly bars (coloured by "Colour by") with a brush that sets the time filter. */
+/** Months between axis ticks: the smallest of 1/2/3/6/12/24 that leaves ~80px per label. */
+const tickStep = (nMonths: number, width: number) =>
+  [1, 2, 3, 6, 12, 24].find((s) => nMonths / s <= width / 80) ?? 24
+
 export function Timeline() {
   const ref = useRef<SVGSVGElement>(null)
   const nodes = useAtlas((s) => s.nodes)
@@ -93,7 +97,7 @@ export function Timeline() {
       .attr('transform', `translate(0,${h - M.b})`)
       .call(
         axisBottom(x)
-          .ticks(w < 600 ? 4 : timeMonth.every(w < 1000 ? 3 : 2)!)
+          .ticks(timeMonth.every(tickStep(months.length, w - M.l - M.r))!)
           .tickFormat((d) => fAxis(d as Date))
           .tickSizeOuter(0),
       )

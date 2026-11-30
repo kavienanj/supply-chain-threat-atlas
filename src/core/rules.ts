@@ -62,25 +62,28 @@ export const RULES: RuleSet = {
   ],
   campaignSkip: /not polinrider|tentative, unconfirmed/,
   actorTypes: [
-    ['No attacker (bug or defence)', /^none\b|^no attacker|benign|defensive/i],
-    ['Insider / maintainer', /insider|^maintainer\b|^[\w.@/-]+ maintainer$/i],
+    ['No attacker (bug or defence)', /^none\b|^no attacker|benign|defensive|red team|adversary simulation/i],
+    ['Insider / maintainer', /insider|^maintainer\b|^(?!former\b)[\w.@/-]+ maintainer\b(?! account)/i],
     ['AI agent', /mythos|claude model|hackerbot-claw|ai agent/i],
     ['State-linked (reported)', /dprk|north korea|lazarus|famous chollima|state-sponsored|apt31|unc1069/i],
     [
       'Named group or campaign',
       /teampcp|glassworm|ghostaction|shai-hulud|miasma|megalodon|trapdoor|stardrop|ghost dev|acevatex|vect|polinrider|chaindrop|jeetbot|sckit|hades/i,
     ],
-    ['Alias or account only', /alias|account|publisher|published (by|under|via)|github user|aliases|handle/i],
+    [
+      'Alias or account only',
+      /alias|account(?! (takeover|compromise|hijack))|publisher|published (by|under|via)|github user|aliases|handle/i,
+    ],
   ],
   actorFallback: 'Unattributed',
   entry: [
     [
-      'Phishing / social engineering',
-      /phishing|social engineer|recruiter|fake.interview|spearphish|take-home|impersonated a .*leader|fabricated identities|\blures?\b/,
+      'Maintainer insider or handover',
+      /insider|maintainer-authored|by the maintainer|maintainer protestware|maintainer handover|intentionally published|handed (over )?to|handover|transferred (ownership|maintainership)|maintainership/,
     ],
     [
-      'Maintainer insider or handover',
-      /insider|maintainer-authored|intentionally published|handed (over )?to|handover|transferred (ownership|maintainership)|maintainership/,
+      'Phishing / social engineering',
+      /phishing|social engineer|recruiter|fake.interview|spearphish|take-home|impersonated a .*leader|fabricated identities|\blures?\b|phished/,
     ],
     [
       // Only when the CI/CD system itself was the way in; a workflow merely used to publish after
@@ -90,7 +93,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Account or token takeover',
-      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|taken over|misuse of the|trusted developer account|organization push access|reused (password|credential)|credential reuse|password reset|expired (email )?domain|unexpired access token|compromised (\w+ )?(engineer|developer|maintainer|employee|staff) account|abused an? (npm |github )?token/,
+      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|taken over|misuse of the|trusted developer account|organization push access|reused (password|credential)|credential reuse|password reset|expired (email )?domain|unexpired access token|compromised (\w+ )?(engineer|developer|maintainer|employee|staff) account|abused an? (npm |github )?token|gained access to (a |the )?[\w' ]{0,30}account/,
     ],
     [
       'Repository tampering',
@@ -119,7 +122,7 @@ export const RULES: RuleSet = {
   technique: [
     [
       'Install-time hook',
-      /preinstall|postinstall|install hook|install-time|binding\.gyp|node-gyp|extconf|gem-install|build script|build-time|cargo build|composer plugin|during (npm )?install|package installation|install scripts/,
+      /preinstall|postinstall|install hook|install-time|binding\.gyp|node-gyp|extconf|gem-install|build script|build-time|cargo build|composer plugin|during (npm )?install|package installation|install scripts?|post-installation/,
     ],
     [
       'Import / startup execution',
@@ -140,7 +143,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Phishing / social engineering',
-      /phishing|social engineer|recruiter|fake.interview|spearphish|\blures?\b|take-home|fake critical|impersonated a/,
+      /phishing|social engineer|recruiter|fake.interview|spearphish|phished|\blures?\b|take-home|fake critical|impersonated a/,
     ],
     [
       'IDE / AI-agent auto-run',
@@ -152,7 +155,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Steganography / hidden payload',
-      /steganograph|\bwav\b|fake.font|font asset|qr code|pastebin|dictionary|invisible[- ]character|unicode|encrypted (payload|blob)|remote dynamic dependenc|url-based dependenc/,
+      /steganograph|\bwav\b|fake.font|font asset|qr code|pastebin|dictionary|invisible[- ]character|unicode|encrypted (payload|blob)|hidden off-screen|remote dynamic dependenc|url-based dependenc/,
     ],
     ['Dependency confusion', /dependency confusion|namespace confusion|internal-looking|substitution attack/],
     ['Self-propagating worm', /\bworm\b|self-propagat|self-spread|propagat/],
@@ -169,7 +172,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Crypto wallet theft',
-      /wallet|crypto(?!-?min|graph|jack)|\bseeds?\b|mnemonic|private key|\bsol\b|litecoin|recovery phrase/,
+      /wallet|crypto(?!-?min|graph|jack|currency min)|\bseeds?\b|mnemonic|private key|\bsol\b|litecoin|recovery phrase/,
     ],
     ['Cryptomining', /crypto-?min|cryptojack|coin ?miner|\bminers?\b|xmrig|monero/],
     ['Payment / card data', /payment|card|stripe|banking/],
