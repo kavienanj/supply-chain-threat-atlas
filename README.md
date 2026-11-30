@@ -9,7 +9,7 @@ An interactive threat-intel atlas of software supply-chain security incidents: m
 - **Incidents**: a sortable, virtualised register.
 - **Data & method**: how records are merged and tagged, downloads, and a local CSV preview.
 
-Search (`/`), a command palette (`⌘K` / `Ctrl+K`), a time brush, filter pills, light/dark themes and a mobile layout. The full view state lives in the URL, so any view can be shared.
+Search (`/`), a command palette (`⌘K` / `Ctrl+K`), a time brush (the monthly charts show the last two years by default, with an "All time" switch), filter pills, light/dark themes and a mobile layout. The full view state lives in the URL, so any view can be shared.
 
 ## Quick start
 

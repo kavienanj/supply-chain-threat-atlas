@@ -12,6 +12,7 @@ import {
   type Incident,
 } from '@/core/lite'
 import { parseDate } from './lib/format'
+import type { Span } from './lib/span'
 import { DEFAULT_GRAPH, type GraphOptions, type Node, type SortKey, type View } from './types'
 
 type Filters = Record<Dim, string[]>
@@ -34,6 +35,8 @@ export interface AtlasState {
   q: string
   f: Filters
   range: [string, string] | null
+  /** History shown by the monthly charts. */
+  span: Span
   /** Selected incident id. */
   sel: string | null
   sort: [SortKey, 1 | -1]
@@ -56,6 +59,7 @@ export interface AtlasState {
   toggleFilterGroup(k: Dim, vs: string[]): void
   setFilters(f: Partial<Filters>): void
   setRange(r: [string, string] | null): void
+  setSpan(s: Span): void
   clearFilters(): void
   select(id: string | null): void
   setSort(k: SortKey): void
@@ -81,6 +85,7 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
   q: '',
   f: emptyFilters(),
   range: null,
+  span: 'recent',
   sel: null,
   sort: ['date', -1],
   legendOpen: typeof window === 'undefined' || window.innerWidth >= 700,
@@ -127,6 +132,7 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
     }),
   setFilters: (f) => set((s) => ({ f: { ...s.f, ...f } })),
   setRange: (range) => set({ range }),
+  setSpan: (span) => set({ span }),
   clearFilters: () => set({ q: '', f: emptyFilters(), range: null }),
   select: (sel) => set({ sel }),
   setSort: (k) =>

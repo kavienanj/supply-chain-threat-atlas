@@ -5,7 +5,9 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { DIMS, GREY, short, type Dim } from '@/core/lite'
-import { fmtMonth } from '../lib/format'
+import { SpanToggle } from '../components/SpanToggle'
+import { fmtMonth, isoDate } from '../lib/format'
+import { chartWindow } from '../lib/span'
 import { colorOf, useAtlas, useVisible } from '../store'
 import type { Node } from '../types'
 
@@ -103,9 +105,11 @@ function Heatmap({ list }: { list: Node[] }) {
 
 function Volume({ list }: { list: Node[] }) {
   const nodes = useAtlas((s) => s.nodes)
+  const span = useAtlas((s) => s.span)
+  const range = useAtlas((s) => s.range)
   const cats = useAtlas((s) => s.cats)
   const k = useAtlas((s) => s.graph.color)
-  const { data, config, slots } = useMemo(() => {
+  const { data, config, slots, hidden } = useMemo(() => {
     const buckets = new Map<number, string[]>()
     for (const v of cats.values[k]) {
       const s = cats.slots[k][v] ?? 7
@@ -123,8 +127,9 @@ function Volume({ list }: { list: Node[] }) {
       }),
     )
     const months = new Map<string, Record<string, number | string>>()
-    const first = nodes.length ? nodes[0].first.slice(0, 7) : ''
-    const last = nodes.length ? nodes.reduce((m, d) => (d.first > m ? d.first : m), '').slice(0, 7) : ''
+    const win = chartWindow(nodes, span, range)
+    const first = win ? isoDate(win[0]).slice(0, 7) : ''
+    const last = win ? isoDate(win[1]).slice(0, 7) : ''
     for (let m = first; m && m <= last;) {
       months.set(m, Object.fromEntries([['month', m], ...slots.map((s) => [`s${s}`, 0])]))
       const [y, mo] = m.split('-').map(Number)
@@ -134,11 +139,13 @@ function Volume({ list }: { list: Node[] }) {
       const row = months.get(d.first.slice(0, 7))
       if (row) row[`s${cats.slots[k][d.p[k]] ?? 7}`] = (row[`s${cats.slots[k][d.p[k]] ?? 7}`] as number) + 1
     }
-    return { data: [...months.values()], config, slots }
-  }, [nodes, list, cats, k])
+    const hidden = list.filter((d) => d.first.slice(0, 7) < first).length
+    return { data: [...months.values()], config, slots, hidden }
+  }, [nodes, list, cats, k, span, range])
 
   return (
     <>
+      <SpanToggle hidden={hidden} className="mb-1 justify-end" />
       <ChartContainer config={config} className="aspect-auto h-[260px] w-full">
         <BarChart data={data} margin={{ left: -18, right: 4, top: 8 }}>
           <CartesianGrid vertical={false} />

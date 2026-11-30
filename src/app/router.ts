@@ -1,11 +1,13 @@
 /**
  * URL hash ⇄ store. Every view is shareable:
  *   #/graph?actor=State-linked+(reported)&eco=npm&q=axios&from=2026-01-01&to=2026-03-31&i=inc-2026-foo
- * Graph options appear only when they differ from the defaults (group, sub, color, size, layout, links).
+ * Graph options appear only when they differ from the defaults (group, sub, color, size, layout, links);
+ * span=all widens the monthly charts from the last two years to all time.
  * Legacy links keep working: #graph, #analytics, #incidents, #data, #i-<slug>.
  */
 import { useEffect } from 'react'
 import { DIM_KEYS, DIMS, type Dim } from '@/core/lite'
+import type { Span } from './lib/span'
 import { useAtlas, type AtlasState } from './store'
 import { DEFAULT_GRAPH, VIEWS, type GraphOptions, type View } from './types'
 
@@ -17,6 +19,7 @@ interface Route {
   q: string
   f: Record<Dim, string[]>
   range: [string, string] | null
+  span: Span
   slug: string | null
   graph: GraphOptions
 }
@@ -50,6 +53,7 @@ export function parseHash(hash: string): Route {
     q: (p.get('q') ?? '').toLowerCase(),
     f,
     range: from && to ? [from, to] : null,
+    span: p.get('span') === 'all' ? 'all' : 'recent',
     slug,
     graph: g,
   }
@@ -63,6 +67,7 @@ export function buildHash(s: AtlasState): string {
     p.set('from', s.range[0])
     p.set('to', s.range[1])
   }
+  if (s.span === 'all') p.set('span', 'all')
   const sel = s.sel ? s.byId.get(s.sel) : null
   if (sel) p.set('i', sel.slug)
   const g = s.graph
@@ -81,7 +86,7 @@ export function buildHash(s: AtlasState): string {
 function apply(r: Route) {
   const s = useAtlas.getState()
   const sel = r.slug ? (s.bySlug.get(r.slug)?.id ?? null) : null
-  useAtlas.setState({ view: r.view, q: r.q, f: r.f, range: r.range, graph: r.graph, sel })
+  useAtlas.setState({ view: r.view, q: r.q, f: r.f, range: r.range, span: r.span, graph: r.graph, sel })
 }
 
 /** Keep the URL hash and the store in sync. Call once, after data is ready. */
