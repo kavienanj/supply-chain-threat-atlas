@@ -1,7 +1,7 @@
 /**
  * Browser entry for core: everything except validation (zod) and CSV parsing.
- * The app imports from here so the initial bundle stays small; the full `@/core`
- * is loaded lazily only for the local CSV preview.
+ * The app imports from here so the bundle stays small; the full `@/core` is for
+ * Node scripts and tests.
  */
 export * from './types'
 export * from './meta'

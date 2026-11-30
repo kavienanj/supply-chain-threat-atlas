@@ -27,8 +27,6 @@ export interface AtlasState {
   nReports: number
   cats: Categories
   meta: DataMeta | null
-  /** File name when previewing a local CSV instead of the published data. */
-  preview: string | null
 
   view: View
   graph: GraphOptions
@@ -45,12 +43,7 @@ export interface AtlasState {
 
   setLoading(): void
   setError(msg: string): void
-  setData(d: {
-    incidents: Incident[]
-    nReports: number
-    meta: DataMeta | null
-    preview?: string | null
-  }): void
+  setData(d: { incidents: Incident[]; nReports: number; meta: DataMeta | null }): void
   setView(v: View): void
   setGraph(p: Partial<GraphOptions>): void
   setQ(q: string): void
@@ -78,7 +71,6 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
   nReports: 0,
   cats: computeCategories([]),
   meta: null,
-  preview: null,
 
   view: 'graph',
   graph: DEFAULT_GRAPH,
@@ -93,7 +85,7 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
 
   setLoading: () => set({ status: 'loading', error: null }),
   setError: (error) => set({ status: 'error', error }),
-  setData: ({ incidents, nReports, meta, preview = null }) => {
+  setData: ({ incidents, nReports, meta }) => {
     const nodes = hydrate(incidents)
     set({
       status: 'ready',
@@ -104,7 +96,6 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
       nReports,
       cats: computeCategories(nodes),
       meta: meta ?? get().meta,
-      preview,
       f: emptyFilters(),
       q: '',
       range: null,

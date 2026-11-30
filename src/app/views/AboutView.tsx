@@ -1,10 +1,7 @@
-import { BookOpenIcon, DownloadIcon, ExternalLinkIcon, UploadIcon } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { BookOpenIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import type { Issue } from '@/core'
 import { RULES, type Rule } from '@/core/lite'
 import { GitHubIcon } from '../components/GitHubIcon'
 import { XIcon } from '../components/XIcon'
@@ -106,9 +103,6 @@ export default function AboutView() {
   const nodes = useAtlas((s) => s.nodes)
   const nReports = useAtlas((s) => s.nReports)
   const meta = useAtlas((s) => s.meta)
-  const setView = useAtlas((s) => s.setView)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [result, setResult] = useState<{ name: string; issues: Issue[]; applied: boolean } | null>(null)
 
   const vendors = new Map<string, { reports: number; incidents: number }>()
   for (const d of nodes) {
@@ -122,13 +116,6 @@ export default function AboutView() {
   const homepage = (name: string) => meta?.sources.find((s) => s.name === name)?.url
   const first = nodes.reduce((m, d) => (d.first < m ? d.first : m), nodes[0]?.first ?? '')
   const last = nodes.reduce((m, d) => (d.last > m ? d.last : m), '')
-
-  const onFile = async (f: File) => {
-    const { previewCsv } = await import('../data/preview')
-    const r = previewCsv(await f.text(), f.name)
-    setResult({ name: f.name, ...r })
-    if (r.applied && !r.issues.length) setView('graph')
-  }
 
   return (
     <div className="mx-auto max-w-[860px] p-4 text-[14px] leading-relaxed sm:p-6">
@@ -189,53 +176,6 @@ export default function AboutView() {
         <RuleList title="Impact" rules={RULES.impact} />
         <RuleList title="Ecosystems (normalised)" rules={RULES.ecosystems} />
       </div>
-
-      <Card className="mt-4">
-        <CardHeader>
-          <CardTitle>Preview a CSV locally</CardTitle>
-          <CardDescription>
-            Check a new file before publishing. It is processed in your browser and never uploaded.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv,text/csv"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) void onFile(f)
-              e.target.value = ''
-            }}
-          />
-          <Button onClick={() => fileRef.current?.click()}>
-            <UploadIcon /> Choose a CSV…
-          </Button>
-          {result && (
-            <Alert variant={result.applied ? 'default' : 'destructive'}>
-              <AlertTitle>
-                {result.applied
-                  ? `Previewing ${result.name}${result.issues.length ? ` with ${result.issues.length} warning(s)` : ''}`
-                  : `${result.name} has errors and was not loaded`}
-              </AlertTitle>
-              {result.issues.length > 0 && (
-                <AlertDescription>
-                  <ul className="mt-1 max-h-48 list-disc overflow-auto pl-4 text-xs">
-                    {result.issues.slice(0, 50).map((i, n) => (
-                      <li key={n}>
-                        {i.line ? `line ${i.line}: ` : ''}
-                        {i.field ? `${i.field} ` : ''}
-                        {i.message}
-                      </li>
-                    ))}
-                  </ul>
-                </AlertDescription>
-              )}
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
 
       <H2>Sources</H2>
       <Table>

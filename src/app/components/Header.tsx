@@ -134,7 +134,6 @@ export function Header() {
   const view = useAtlas((s) => s.view)
   const setView = useAtlas((s) => s.setView)
   const meta = useAtlas((s) => s.meta)
-  const preview = useAtlas((s) => s.preview)
   const n = useAtlas((s) => s.nodes.length)
   const nReports = useAtlas((s) => s.nReports)
   const status = useAtlas((s) => s.status)
@@ -144,7 +143,7 @@ export function Header() {
       ? 'Loading…'
       : status === 'error'
         ? 'Data unavailable'
-        : `${n} incidents · ${nReports} reports${preview ? ` · preview: ${preview}` : meta ? ` · updated ${fmtDate(meta.dateRange.last)}` : ''}`
+        : `${n} incidents · ${nReports} reports${meta ? ` · updated ${fmtDate(meta.dateRange.last)}` : ''}`
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card px-3 sm:px-4">

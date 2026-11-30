@@ -7,7 +7,7 @@ An interactive threat-intel atlas of software supply-chain security incidents: m
 - **Graph**: incidents as nodes, clustered or laid out in swimlanes by actor type, ecosystem, initial access, target, technique, impact, campaign, vendor, quarter or category. Size, colour and proximity encode attributes; campaign threads and look-alike links (Jaccard similarity) connect related incidents. Click a node for details and source links.
 - **Analytics**: KPIs, monthly volume, technique × ecosystem heatmap, breakdowns and a campaign table. Click anything to filter.
 - **Incidents**: a sortable, virtualised register.
-- **About**: who made it and the GitHub project, how records are merged and tagged, downloads, and a local CSV preview.
+- **About**: who made it and the GitHub project, how records are merged and tagged, and downloads.
 
 Search (`/`), a command palette (`⌘K` / `Ctrl+K`), a time brush (the monthly charts show the last two years by default, with an "All time" switch), filter pills, light/dark themes and a mobile layout. The full view state lives in the URL, so any view can be shared.
 
@@ -40,7 +40,7 @@ data/incidents.csv ──▶ scripts/build-data.ts ──▶ public/data/meta.js
                                          browser: fetch meta → hashed JSON → render
 ```
 
-- **`src/core/`** is a framework-free TypeScript library (no DOM, no React). It holds the CSV schema, the keyword `RULES` that derive actor type, initial access, target, technique, impact and campaign, row merging, reach extraction, look-alike similarity, category colours and filtering. It runs in Node (build scripts, tests) and in the browser (CSV preview).
+- **`src/core/`** is a framework-free TypeScript library (no DOM, no React). It holds the CSV schema, the keyword `RULES` that derive actor type, initial access, target, technique, impact and campaign, row merging, reach extraction, look-alike similarity, category colours and filtering. It runs in Node (build scripts, tests) and in the browser (through the zod-free `@/core/lite` entry).
 - **All the heavy work happens at build time.** The browser downloads pre-tagged JSON. `meta.json` is revalidated on every visit, and the data file name carries a content hash so it can be cached forever. Loading has a timeout, a retry, a schema-version check, and loading and error states.
 - **`src/app/`** is the React app: a zustand store synced to the URL hash, a D3 force-graph engine (`views/graph/engine.ts`), and views built from [shadcn/ui](https://ui.shadcn.com) components (`src/components/ui/`). Views are code-split.
 

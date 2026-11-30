@@ -46,22 +46,6 @@ function LoadError({ message }: { message: string }) {
   )
 }
 
-function PreviewBanner() {
-  const preview = useAtlas((s) => s.preview)
-  const n = useAtlas((s) => s.nodes.length)
-  if (!preview) return null
-  return (
-    <div className="flex flex-wrap items-center gap-2 border-b bg-chart-4/15 px-3 py-1.5 text-xs">
-      <span>
-        Previewing <b>{preview}</b> locally ({n} incidents). Nothing was uploaded.
-      </span>
-      <Button variant="link" size="xs" className="h-auto p-0 text-xs" onClick={() => void reloadPublished()}>
-        Return to the published data
-      </Button>
-    </div>
-  )
-}
-
 export default function App() {
   useDataset()
   const status = useAtlas((s) => s.status)
@@ -79,7 +63,6 @@ export default function App() {
     <div className="flex h-dvh flex-col overflow-hidden">
       <Header />
       <FilterPills />
-      <PreviewBanner />
       <main className="relative min-h-0 flex-1">
         {status === 'loading' && <Loading />}
         {status === 'error' && <LoadError message={error ?? 'Unknown error'} />}

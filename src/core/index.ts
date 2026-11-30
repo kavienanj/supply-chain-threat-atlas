@@ -1,7 +1,7 @@
 /**
  * @module core
- * Framework-free data library for the Threat Atlas. Runs in Node (build scripts, tests)
- * and in the browser (local CSV preview). No DOM, no React.
+ * Framework-free data library for the Threat Atlas. Runs in Node (build scripts, tests);
+ * the browser uses the zod-free `./lite` entry. No DOM, no React.
  */
 export * from './types'
 export * from './schema'
