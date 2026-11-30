@@ -68,7 +68,7 @@ The build uses relative paths and hash routing, so it works under any repository
 
 Hash routing means the site root is the one crawlable page, so `scripts/vite-plugin-seo.ts` makes it complete at build time:
 
-- canonical, Open Graph and Twitter tags, with counts and years filled in from the data;
+- canonical, Open Graph and Twitter tags (kept free of counts and years, which social sites cache);
 - schema.org `Dataset` markup (for Google Dataset Search) pointing at the CSV download;
 - a `<noscript>` list of the latest incidents, plus `robots.txt` and `sitemap.xml`.
 

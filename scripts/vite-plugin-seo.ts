@@ -1,6 +1,7 @@
 /**
  * Search/social metadata for the single-page app, derived from the published data at build time:
- *  - fills __PLACEHOLDERS__ in index.html (site URL, counts, years) used by the meta / Open Graph tags
+ *  - fills __PLACEHOLDERS__ in index.html (site URL, author) used by the meta / Open Graph tags;
+ *    descriptions deliberately carry no counts or years, since social sites cache them
  *  - injects schema.org JSON-LD (WebSite + Dataset, for Google Dataset Search)
  *  - injects a <noscript> summary with the latest incidents for crawlers that do not run JS
  *  - emits robots.txt and sitemap.xml
@@ -47,15 +48,10 @@ export function seo(opts: SeoOptions): Plugin {
       order: 'pre',
       handler(html) {
         data ??= loadData(dir)
-        const m = data?.meta
         const vars: Record<string, string> = {
           SITE_URL: site,
           CREATOR_NAME: opts.creator?.name ?? '',
           CREATOR_HANDLE: opts.creator?.handle ?? '',
-          N_INCIDENTS: String(m?.counts.incidents ?? ''),
-          N_REPORTS: String(m?.counts.reports ?? ''),
-          YEAR_FIRST: m?.dateRange.first.slice(0, 4) ?? '',
-          YEAR_LAST: m?.dateRange.last.slice(0, 4) ?? '',
         }
         html = html.replace(/__([A-Z_]+)__/g, (all, k: string) => vars[k] ?? all)
         if (!data) return html
@@ -79,9 +75,8 @@ export function seo(opts: SeoOptions): Plugin {
               '@id': `${site}#dataset`,
               name: 'Supply-Chain Threat Atlas: software supply-chain security incidents',
               description:
-                `${meta.counts.incidents} software supply-chain security incidents ` +
-                `(${meta.dateRange.first} to ${meta.dateRange.last}) merged from ${meta.counts.reports} public ` +
-                'vendor write-ups: malicious open-source packages, compromised maintainer accounts, hijacked ' +
+                'Software supply-chain security incidents merged from public vendor write-ups: ' +
+                'malicious open-source packages, compromised maintainer accounts, hijacked ' +
                 'CI/CD pipelines and rogue IDE or browser extensions. Each record links to its sources and is ' +
                 'tagged by actor type, ecosystem, initial access, target, technique, impact and campaign.',
               url: site,

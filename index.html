@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Double-underscore placeholders (e.g. the site URL) are filled at build time from the data (scripts/vite-plugin-seo.ts). -->
+    <!-- Double-underscore placeholders (site URL, author) are filled at build time (scripts/vite-plugin-seo.ts).
+         Keep descriptions free of counts and years: social sites cache them long after the data changes. -->
     <title>Supply-Chain Threat Atlas: software supply-chain attacks, mapped</title>
     <meta
       name="description"
-      content="Explore __N_INCIDENTS__ software supply-chain attacks (__YEAR_FIRST__–__YEAR_LAST__): malicious npm and PyPI packages, hijacked CI/CD, compromised maintainers and rogue extensions."
+      content="Explore software supply-chain attacks on an interactive map: malicious npm and PyPI packages, hijacked CI/CD, compromised maintainers and rogue extensions."
     />
     <meta name="author" content="__CREATOR_NAME__" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -20,7 +21,7 @@
     <meta property="og:title" content="Supply-Chain Threat Atlas" />
     <meta
       property="og:description"
-      content="An interactive map of __N_INCIDENTS__ software supply-chain attacks: malicious packages, hijacked CI/CD, compromised maintainers and rogue extensions, built from __N_REPORTS__ public research write-ups."
+      content="An interactive map of software supply-chain attacks: malicious packages, hijacked CI/CD, compromised maintainers and rogue extensions, each linked to the original public research."
     />
     <meta property="og:image" content="__SITE_URL__og.png" />
     <meta property="og:image:type" content="image/png" />
@@ -36,7 +37,7 @@
     <meta name="twitter:title" content="Supply-Chain Threat Atlas" />
     <meta
       name="twitter:description"
-      content="An interactive map of __N_INCIDENTS__ software supply-chain attacks, each linked to the original research."
+      content="An interactive map of software supply-chain attacks, each linked to the original research."
     />
     <meta name="twitter:image" content="__SITE_URL__og.png" />
     <meta

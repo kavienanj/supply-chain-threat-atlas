@@ -18,6 +18,7 @@ done
 node -e '
   const fs = require("fs"); const [dom, tpl, css, out] = process.argv.slice(1)
   const svg = fs.readFileSync(dom, "utf8").match(/<div class="graph-stage[^"]*"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)[1]
+    .replace(/<tspan class="n">[^<]*<\/tspan>/g, "") // no cluster counts: the card is cached long after the data changes
   fs.writeFileSync(out, fs.readFileSync(tpl, "utf8").replace("__CSS__", css).replace("<!--GRAPH-->", svg))
 ' "$TMP/dom.html" scripts/social/og.html "file://$PWD/$(ls dist/assets/index-*.css)" "$TMP/og.html"
 
