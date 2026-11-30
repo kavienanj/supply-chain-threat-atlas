@@ -14,7 +14,7 @@ import { useAtlas } from './app/store'
 const GraphView = lazy(() => import('./app/views/graph/GraphView'))
 const AnalyticsView = lazy(() => import('./app/views/AnalyticsView'))
 const IncidentsView = lazy(() => import('./app/views/IncidentsView'))
-const DataView = lazy(() => import('./app/views/DataView'))
+const AboutView = lazy(() => import('./app/views/AboutView'))
 
 function Loading() {
   return (
@@ -99,9 +99,9 @@ export default function App() {
                 </div>
               )}
               {view === 'incidents' && <IncidentsView />}
-              {view === 'data' && (
+              {view === 'about' && (
                 <div className="h-full overflow-y-auto">
-                  <DataView />
+                  <AboutView />
                 </div>
               )}
             </Suspense>

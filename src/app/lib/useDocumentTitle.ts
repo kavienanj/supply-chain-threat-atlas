@@ -9,7 +9,7 @@ const VIEW_TITLES: Record<View, string> = {
   graph: 'Graph',
   analytics: 'Analytics',
   incidents: 'Incidents',
-  data: 'Data & method',
+  about: 'About',
 }
 
 /** Keep <title> in step with the view and the selected incident (tabs, history, bookmarks). */

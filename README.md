@@ -7,7 +7,7 @@ An interactive threat-intel atlas of software supply-chain security incidents: m
 - **Graph**: incidents as nodes, clustered or laid out in swimlanes by actor type, ecosystem, initial access, target, technique, impact, campaign, vendor, quarter or category. Size, colour and proximity encode attributes; campaign threads and look-alike links (Jaccard similarity) connect related incidents. Click a node for details and source links.
 - **Analytics**: KPIs, monthly volume, technique × ecosystem heatmap, breakdowns and a campaign table. Click anything to filter.
 - **Incidents**: a sortable, virtualised register.
-- **Data & method**: how records are merged and tagged, downloads, and a local CSV preview.
+- **About**: who made it and the GitHub project, how records are merged and tagged, downloads, and a local CSV preview.
 
 Search (`/`), a command palette (`⌘K` / `Ctrl+K`), a time brush (the monthly charts show the last two years by default, with an "All time" switch), filter pills, light/dark themes and a mobile layout. The full view state lives in the URL, so any view can be shared.
 

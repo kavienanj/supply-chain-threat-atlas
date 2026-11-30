@@ -19,7 +19,7 @@ const JUMP: { v: View; label: string }[] = [
   { v: 'graph', label: 'Graph' },
   { v: 'analytics', label: 'Analytics' },
   { v: 'incidents', label: 'Incident register' },
-  { v: 'data', label: 'Data & method' },
+  { v: 'about', label: 'About' },
 ]
 const FILTER_DIMS: Dim[] = DIM_KEYS.filter((k) => k !== 'quarter')
 

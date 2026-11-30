@@ -1,12 +1,13 @@
-import { DownloadIcon, ExternalLinkIcon, UploadIcon } from 'lucide-react'
+import { BookOpenIcon, DownloadIcon, ExternalLinkIcon, UploadIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Issue } from '@/core'
-import { COLUMNS, RULES, type Rule } from '@/core/lite'
-import { REPO_URL } from '../config'
+import { RULES, type Rule } from '@/core/lite'
+import { GitHubIcon } from '../components/GitHubIcon'
+import { CREATOR, REPO_URL } from '../config'
 import { fmtDate } from '../lib/format'
 import { useAtlas } from '../store'
 
@@ -29,7 +30,63 @@ function H2({ children }: { children: React.ReactNode }) {
   return <h2 className="mt-8 mb-2 text-base font-semibold">{children}</h2>
 }
 
-export default function DataView() {
+const ext = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+/** Author and source repository, shown first on the About page. */
+function Credits() {
+  const repo = REPO_URL.replace(/^https:\/\/github\.com\//, '')
+  return (
+    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <Card className="gap-3 py-4">
+        <CardContent className="flex items-center gap-3 px-4">
+          <img
+            src={`${CREATOR.url}.png?size=96`}
+            alt=""
+            width={48}
+            height={48}
+            className="size-12 shrink-0 rounded-full border bg-muted"
+          />
+          <div className="min-w-0">
+            <div className="text-xs text-muted-foreground">Created by</div>
+            <div className="font-semibold">{CREATOR.name}</div>
+            <a className="text-sm text-primary hover:underline" href={CREATOR.url} {...ext}>
+              {CREATOR.handle}
+            </a>
+          </div>
+        </CardContent>
+      </Card>
+      {REPO_URL && (
+        <Card className="gap-3 py-4">
+          <CardContent className="space-y-2.5 px-4">
+            <div className="flex items-center gap-2">
+              <GitHubIcon className="size-5 shrink-0" />
+              <a className="truncate font-semibold hover:underline" href={REPO_URL} {...ext}>
+                {repo}
+              </a>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Open source: code under MIT, data under CC BY 4.0. Issues and new incidents welcome.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" asChild>
+                <a href={REPO_URL} {...ext}>
+                  <GitHubIcon /> View on GitHub
+                </a>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} {...ext}>
+                  <BookOpenIcon /> Contribute
+                </a>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  )
+}
+
+export default function AboutView() {
   const nodes = useAtlas((s) => s.nodes)
   const nReports = useAtlas((s) => s.nReports)
   const meta = useAtlas((s) => s.meta)
@@ -59,7 +116,15 @@ export default function DataView() {
 
   return (
     <div className="mx-auto max-w-[860px] p-4 text-[14px] leading-relaxed sm:p-6">
-      <h1 className="text-xl font-semibold">Data &amp; method</h1>
+      <h1 className="text-xl font-semibold">About</h1>
+      <p className="mt-1">
+        An interactive threat-intel atlas of software supply-chain security incidents: malicious packages,
+        hijacked CI/CD pipelines, compromised maintainer accounts and rogue IDE or browser extensions. Every
+        record links back to the public research it is built from.
+      </p>
+      <Credits />
+
+      <H2>The data</H2>
       {nodes.length > 0 && (
         <p className="text-muted-foreground">
           {nReports} published write-ups from {vendors.size} research teams, {fmtDate(first)} to{' '}
@@ -108,25 +173,6 @@ export default function DataView() {
         <RuleList title="Impact" rules={RULES.impact} />
         <RuleList title="Ecosystems (normalised)" rules={RULES.ecosystems} />
       </div>
-
-      <H2>Attribution caveat</H2>
-      <p>
-        Campaign families and actor types follow how each report describes the operator. Many attributions in
-        the sources are hedged (“linked to”, “tentative”, “claimed”). The detail panel always shows the
-        record’s own actor wording; treat families as reported, not confirmed. “Reported reach” is the largest
-        count of packages, repositories, installs, downloads, users or secrets mentioned, and is not
-        comparable across incidents.
-      </p>
-
-      <H2>Adding incidents</H2>
-      <p>
-        Append rows with <code className="text-[13px]">npm run data:add</code> (it rejects duplicates, merges
-        new write-ups into existing incidents and shows the derived tags), then open a pull request. CI
-        validates the file and the site rebuilds itself. Columns:
-      </p>
-      <p className="mt-2 rounded-lg border bg-muted p-3 font-mono text-xs break-words">
-        {COLUMNS.join(', ')}
-      </p>
 
       <Card className="mt-4">
         <CardHeader>
@@ -211,14 +257,6 @@ export default function DataView() {
       </Table>
       <p className="mt-6 text-xs text-muted-foreground">
         Code MIT · data CC BY 4.0 — please credit the original sources linked in each record.
-        {REPO_URL && (
-          <>
-            {' '}
-            <a className="underline" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              Source on GitHub
-            </a>
-          </>
-        )}
       </p>
     </div>
   )

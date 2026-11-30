@@ -6,15 +6,17 @@ import { Kbd } from '@/components/ui/kbd'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { fmtDate } from '../lib/format'
 import { useTheme } from '../lib/theme'
+import { CREATOR, REPO_URL } from '../config'
 import { useAtlas } from '../store'
 import type { View } from '../types'
 import { CommandPalette } from './CommandPalette'
+import { GitHubIcon } from './GitHubIcon'
 
 const TABS: { v: View; label: string }[] = [
   { v: 'graph', label: 'Graph' },
   { v: 'analytics', label: 'Analytics' },
   { v: 'incidents', label: 'Incidents' },
-  { v: 'data', label: 'Data & method' },
+  { v: 'about', label: 'About' },
 ]
 
 function Logo() {
@@ -81,6 +83,35 @@ function Search() {
   )
 }
 
+/** Creator handle (wide screens only) and a link to the source repository. */
+function ProjectLinks() {
+  return (
+    <>
+      <a
+        href={CREATOR.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground max-lg:hidden"
+      >
+        {CREATOR.handle}
+      </a>
+      {REPO_URL && (
+        <Button variant="ghost" size="icon-sm" asChild>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Source on GitHub"
+            title="Source on GitHub"
+          >
+            <GitHubIcon className="size-4" />
+          </a>
+        </Button>
+      )}
+    </>
+  )
+}
+
 function ThemeToggle() {
   const [theme, setTheme] = useTheme()
   const dark = theme === 'dark'
@@ -133,6 +164,7 @@ export function Header() {
       <div className="ml-auto flex flex-1 items-center justify-end gap-1.5 md:flex-none">
         <Search />
         <CommandPalette />
+        <ProjectLinks />
         <ThemeToggle />
       </div>
     </header>
@@ -148,7 +180,7 @@ export function MobileTabs() {
       <TabsList className="w-full">
         {TABS.map((t) => (
           <TabsTrigger key={t.v} value={t.v} className="flex-1 text-xs">
-            {t.v === 'data' ? 'Data' : t.label}
+            {t.label}
           </TabsTrigger>
         ))}
       </TabsList>

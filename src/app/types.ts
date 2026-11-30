@@ -13,8 +13,8 @@ export interface Node extends Incident, SimulationNodeDatum {
   ty?: number
 }
 
-export type View = 'graph' | 'analytics' | 'incidents' | 'data'
-export const VIEWS: View[] = ['graph', 'analytics', 'incidents', 'data']
+export type View = 'graph' | 'analytics' | 'incidents' | 'about'
+export const VIEWS: View[] = ['graph', 'analytics', 'incidents', 'about']
 
 export type SizeBy = 'reports' | 'reach' | 'tech' | 'flat'
 export type Layout = 'clusters' | 'swim'
