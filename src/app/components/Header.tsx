@@ -6,12 +6,11 @@ import { Kbd } from '@/components/ui/kbd'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { fmtDate } from '../lib/format'
 import { useTheme } from '../lib/theme'
-import { CREATOR, REPO_URL } from '../config'
+import { REPO_URL } from '../config'
 import { useAtlas } from '../store'
 import type { View } from '../types'
 import { CommandPalette } from './CommandPalette'
 import { GitHubIcon } from './GitHubIcon'
-import { XIcon } from './XIcon'
 
 const TABS: { v: View; label: string }[] = [
   { v: 'graph', label: 'Graph' },
@@ -84,34 +83,21 @@ function Search() {
   )
 }
 
-/** Creator handle (wide screens only) and a link to the source repository. */
-function ProjectLinks() {
+/** Link to the source repository. */
+function RepoLink() {
+  if (!REPO_URL) return null
   return (
-    <>
+    <Button variant="ghost" size="icon-sm" asChild>
       <a
-        href={CREATOR.x}
+        href={REPO_URL}
         target="_blank"
         rel="noopener noreferrer"
-        title={`${CREATOR.name} on X`}
-        className="flex items-center gap-1 px-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground max-lg:hidden"
+        aria-label="Source on GitHub"
+        title="Source on GitHub"
       >
-        <XIcon className="size-3" />
-        {CREATOR.handle.slice(1)}
+        <GitHubIcon className="size-4" />
       </a>
-      {REPO_URL && (
-        <Button variant="ghost" size="icon-sm" asChild>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Source on GitHub"
-            title="Source on GitHub"
-          >
-            <GitHubIcon className="size-4" />
-          </a>
-        </Button>
-      )}
-    </>
+    </Button>
   )
 }
 
@@ -166,7 +152,7 @@ export function Header() {
       <div className="ml-auto flex flex-1 items-center justify-end gap-1.5 md:flex-none">
         <Search />
         <CommandPalette />
-        <ProjectLinks />
+        <RepoLink />
         <ThemeToggle />
       </div>
     </header>
