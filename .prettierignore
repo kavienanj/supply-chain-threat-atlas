@@ -1,0 +1,6 @@
+dist
+legacy
+public/data
+data/incidents.csv
+package-lock.json
+src/components/ui
