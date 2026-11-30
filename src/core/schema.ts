@@ -20,7 +20,10 @@ export const COLUMNS = [
 /** Bump when the shape of the published JSON (Incident / meta) changes. */
 export const SCHEMA_VERSION = 1
 
-export const INCIDENT_ID_RE = /^INC-(\d{4})-[A-Z0-9]+(?:-[A-Z0-9]+)*$/
+/** Any accepted Incident_ID: uppercase, starts with INC-. */
+export const INCIDENT_ID_RE = /^INC-[A-Z0-9][A-Z0-9.]*(?:-[A-Z0-9.]+)*$/
+/** Canonical form for new IDs: INC-<year of first report>-<SLUG>. */
+export const CANONICAL_ID_RE = /^INC-(\d{4})-[A-Z0-9]+(?:-[A-Z0-9.]+)*$/
 export const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 const text = z.string().trim().min(1, 'is empty')
@@ -62,7 +65,7 @@ export const ReportRowSchema = z.object({
   Incident_ID: z
     .string()
     .trim()
-    .refine((s) => s === '' || INCIDENT_ID_RE.test(s), 'must look like INC-YYYY-SLUG (uppercase)'),
+    .refine((s) => s === '' || INCIDENT_ID_RE.test(s), 'must be uppercase and start with INC- (new IDs: INC-YYYY-SLUG)'),
 })
 
 /** Shape of public/data/meta.json. */
@@ -73,7 +76,10 @@ export interface DataMeta {
   dateRange: { first: string; last: string }
   /** Data files (relative to meta.json). Concatenate their `incidents` arrays. */
   files: { path: string; incidents: number }[]
+  /** Raw CSV download (relative to meta.json). */
   csv: string
+  /** Research teams cited, with homepages. */
+  sources: { name: string; url: string }[]
 }
 
 /** Shape of each data file listed in meta.files. */

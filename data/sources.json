@@ -1,0 +1,8 @@
+{
+  "$comment": "Research teams whose write-ups the dataset cites. Add an entry before using a new Source value in incidents.csv (data:check warns otherwise).",
+  "sources": [
+    { "name": "Socket", "url": "https://socket.dev/blog" },
+    { "name": "StepSecurity", "url": "https://www.stepsecurity.io/blog" },
+    { "name": "OpenSourceMalware", "url": "https://opensourcemalware.com/blog" }
+  ]
+}
