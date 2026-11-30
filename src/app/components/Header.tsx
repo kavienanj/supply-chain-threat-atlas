@@ -117,7 +117,7 @@ export function Header() {
       <a href="#/graph" className="flex min-w-0 items-center gap-2.5" onClick={() => setView('graph')}>
         <Logo />
         <div className="min-w-0 leading-tight">
-          <div className="truncate text-[15px] font-semibold">Supply-Chain Threat Atlas</div>
+          <h1 className="truncate text-[15px] font-semibold">Supply-Chain Threat Atlas</h1>
           <div className="truncate text-[11.5px] text-muted-foreground">{sub}</div>
         </div>
       </a>

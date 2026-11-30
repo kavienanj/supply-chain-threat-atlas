@@ -69,6 +69,9 @@ export function radius(d: Node, size: GraphOptions['size']): number {
   }
 }
 
+const prefersReducedMotion = () =>
+  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export class GraphEngine {
   private svg: Selection<SVGSVGElement, unknown, null, undefined>
   private gz: G
@@ -329,8 +332,19 @@ export class GraphEngine {
     }
     ;(this.sim.force('collide') as ReturnType<typeof forceCollide<Node>>).radius((d) => d.r + 1.5)
     this.autoFit = true
-    this.sim.alpha(soft ? 0.5 : 0.9).restart()
+    this.sim.alpha(soft ? 0.5 : 0.9)
     this.render()
+    if (prefersReducedMotion()) this.settle()
+    else this.sim.restart()
+  }
+
+  /** Run the simulation to rest synchronously and draw once (used instead of animating). */
+  private settle() {
+    this.sim.stop()
+    this.sim.tick(Math.ceil(Math.log(this.sim.alphaMin()) / Math.log(1 - this.sim.alphaDecay())))
+    this.tick()
+    this.declutter()
+    if (this.autoFit) this.fit(false)
   }
 
   // ---------- drawing ----------

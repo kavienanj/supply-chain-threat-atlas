@@ -64,6 +64,16 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which validates the da
 
 The build uses relative paths and hash routing, so it works under any repository name with no configuration.
 
+### Search and sharing
+
+Hash routing means the site root is the one crawlable page, so `scripts/vite-plugin-seo.ts` makes it complete at build time:
+
+- canonical, Open Graph and Twitter tags, with counts and years filled in from the data;
+- schema.org `Dataset` markup (for Google Dataset Search) pointing at the CSV download;
+- a `<noscript>` list of the latest incidents, plus `robots.txt` and `sitemap.xml`.
+
+The absolute site URL comes from `SITE_URL`, which the deploy workflow sets to the Pages URL; otherwise `homepage` in `package.json`. The share image `public/og.png` and app icons are rendered from the built app by `bash scripts/social/render.sh` (needs Chrome and ImageMagick); rerun it when the graph should look different.
+
 ## License
 
 - Code: [MIT](LICENSE).

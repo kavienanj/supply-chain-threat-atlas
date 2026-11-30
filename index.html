@@ -3,9 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Interactive threat-intel atlas of software supply-chain security incidents: malicious packages, hijacked CI/CD, compromised maintainers and rogue extensions." />
+    <!-- Double-underscore placeholders (e.g. the site URL) are filled at build time from the data (scripts/vite-plugin-seo.ts). -->
+    <title>Supply-Chain Threat Atlas: software supply-chain attacks, mapped</title>
+    <meta
+      name="description"
+      content="Explore __N_INCIDENTS__ software supply-chain attacks (__YEAR_FIRST__–__YEAR_LAST__): malicious npm and PyPI packages, hijacked CI/CD, compromised maintainers and rogue extensions."
+    />
+    <meta name="author" content="Kavienan J" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="__SITE_URL__" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Supply-Chain Threat Atlas" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="__SITE_URL__" />
+    <meta property="og:title" content="Supply-Chain Threat Atlas" />
+    <meta
+      property="og:description"
+      content="An interactive map of __N_INCIDENTS__ software supply-chain attacks: malicious packages, hijacked CI/CD, compromised maintainers and rogue extensions, built from __N_REPORTS__ public research write-ups."
+    />
+    <meta property="og:image" content="__SITE_URL__og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Supply-Chain Threat Atlas: a force graph of supply-chain incidents clustered by threat actor type"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Supply-Chain Threat Atlas" />
+    <meta
+      name="twitter:description"
+      content="An interactive map of __N_INCIDENTS__ software supply-chain attacks, each linked to the original research."
+    />
+    <meta name="twitter:image" content="__SITE_URL__og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Supply-Chain Threat Atlas: a force graph of supply-chain incidents clustered by threat actor type"
+    />
+
+    <meta name="theme-color" content="#0b1015" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>Supply-Chain Threat Atlas</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
     <script>
       // Apply the saved theme before first paint (dark by default).
       try {

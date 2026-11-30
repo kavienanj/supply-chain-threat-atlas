@@ -3,6 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "description": "Interactive threat-intel atlas of software supply-chain security incidents",
+  "homepage": "https://kavienanj.github.io/supply-chain-threat-atlas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kavienanj/supply-chain-threat-atlas.git"
+  },
+  "author": "Kavienan J",
   "license": "MIT",
   "type": "module",
   "engines": {

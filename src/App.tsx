@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { FilterPills } from './app/components/FilterPills'
 import { Header, MobileTabs } from './app/components/Header'
 import { reloadPublished, useDataset } from './app/data/useDataset'
+import { useDocumentTitle } from './app/lib/useDocumentTitle'
 import { useHashSync } from './app/router'
 import { useAtlas } from './app/store'
 // Views are code-split so the first paint only loads what the current tab needs.
@@ -68,6 +69,7 @@ export default function App() {
   const view = useAtlas((s) => s.view)
   const ready = status === 'ready'
   useHashSync(ready)
+  useDocumentTitle()
 
   // Keep the graph mounted once visited so its layout survives tab switches.
   const [graphMounted, setGraphMounted] = useState(false)

@@ -1,0 +1,144 @@
+<!doctype html>
+<!--
+  Open Graph card (1200x630) → public/og.png. Regenerate with scripts/social/render.sh.
+  The GRAPH marker below is replaced by the graph SVG captured from the built app; styles come from dist/.
+-->
+<html class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="__CSS__" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        font-family: 'Geist Variable', system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 1px 1px, #1b2733 1px, transparent 0) 0 0 / 22px 22px,
+          #0b1015;
+        color: #e6edf3;
+        position: relative;
+      }
+      .graph {
+        position: absolute;
+        left: 640px;
+        top: 24px;
+        width: 548px;
+        height: 582px;
+      }
+      .graph svg {
+        width: 100%;
+        height: 100%;
+      }
+      .graph .slabel,
+      .graph .d3-axis {
+        display: none;
+      }
+      .graph .glabel {
+        font-size: 15px;
+      }
+      .fade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #0b1015 0%, #0b1015 50%, rgba(11, 16, 21, 0) 58%);
+      }
+      .text {
+        position: absolute;
+        left: 64px;
+        top: 64px;
+        width: 560px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #8ea0b1;
+        font-size: 22px;
+        font-weight: 500;
+      }
+      h1 {
+        font-size: 72px;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        margin: 34px 0 22px;
+        font-weight: 700;
+      }
+      p {
+        font-size: 27px;
+        line-height: 1.35;
+        color: #b7c4d0;
+        margin: 0;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 520px;
+        margin-top: 30px;
+      }
+      .chips span {
+        font-size: 18px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        background: #161f28;
+        border: 1px solid #223040;
+        color: #e6edf3;
+      }
+      .foot {
+        position: absolute;
+        left: 64px;
+        bottom: 52px;
+        font-size: 19px;
+        color: #8ea0b1;
+      }
+      .foot b {
+        color: #e6edf3;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="graph graph-stage" style="background: none">
+      <!--GRAPH-->
+    </div>
+    <div class="fade"></div>
+    <div class="text">
+      <div class="brand">
+        <svg width="40" height="40" viewBox="0 0 26 26">
+          <rect width="26" height="26" rx="6" fill="#161f28" />
+          <path
+            d="M6 7 13 15 19 6M13 15 21 20M13 15 5 20"
+            stroke="#8ea0b1"
+            stroke-width="1"
+            fill="none"
+            opacity=".7"
+          />
+          <circle cx="6" cy="7" r="3" fill="#3987e5" />
+          <circle cx="19" cy="6" r="2.5" fill="#d95926" />
+          <circle cx="13" cy="15" r="3.5" fill="#199e70" />
+          <circle cx="21" cy="20" r="2.5" fill="#9085e9" />
+          <circle cx="5" cy="20" r="2" fill="#c98500" />
+        </svg>
+        Open threat-intel dataset
+      </div>
+      <h1>Supply-Chain<br />Threat Atlas</h1>
+      <p>An interactive map of software supply-chain attacks, each linked to the original research.</p>
+      <div class="chips">
+        <span>npm</span><span>PyPI</span><span>GitHub Actions</span><span>IDE &amp; browser extensions</span>
+      </div>
+    </div>
+    <div class="foot"><b>kavienanj.github.io/supply-chain-threat-atlas</b> · data CC BY 4.0</div>
+    <script>
+      // Fit the captured graph (drawn around the origin) into its box.
+      const svg = document.querySelector('.graph svg')
+      const b = svg.querySelector('g').getBBox()
+      const pad = 12
+      svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`)
+      svg.removeAttribute('class')
+    </script>
+  </body>
+</html>
