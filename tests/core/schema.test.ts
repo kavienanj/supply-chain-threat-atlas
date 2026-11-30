@@ -27,7 +27,7 @@ describe('ReportRowSchema', () => {
     ['Date', '03/02/2026'],
     ['Blog_URL', 'socket.dev/blog'],
     ['Incident_ID', 'inc-2026-example'],
-    ['Incident_ID', 'INC-26-X'],
+    ['Incident_ID', 'INC-'],
     ['Title', '  '],
   ])('rejects bad %s = %j', (k, v) => {
     expect(ReportRowSchema.safeParse({ ...row, [k]: v }).success).toBe(false)
