@@ -63,6 +63,7 @@ export const RULES: RuleSet = {
   campaignSkip: /not polinrider|tentative, unconfirmed/,
   actorTypes: [
     ['No attacker (bug or defence)', /^none\b|^no attacker|benign|defensive/i],
+    ['Insider / maintainer', /insider|^maintainer\b|^[\w.@/-]+ maintainer$/i],
     ['AI agent', /mythos|claude model|hackerbot-claw|ai agent/i],
     ['State-linked (reported)', /dprk|north korea|lazarus|famous chollima|state-sponsored|apt31|unc1069/i],
     [
@@ -75,38 +76,44 @@ export const RULES: RuleSet = {
   entry: [
     [
       'Phishing / social engineering',
-      /phishing|social engineer|recruiter|fake.interview|spearphish|take-home|impersonated a .*leader|fabricated identities|lure/,
+      /phishing|social engineer|recruiter|fake.interview|spearphish|take-home|impersonated a .*leader|fabricated identities|\blures?\b/,
     ],
     [
+      'Maintainer insider or handover',
+      /insider|maintainer-authored|intentionally published|handed (over )?to|handover|transferred (ownership|maintainership)|maintainership/,
+    ],
+    [
+      // Only when the CI/CD system itself was the way in; a workflow merely used to publish after
+      // an account compromise is not (that is matched by the technique rules instead).
       'CI/CD pipeline abuse',
-      /pull_request_target|pwn request|cache poison|script injection|workflow|oidc|release pipeline|publishing pipeline|jenkins|github actions/,
+      /pull_request_target|pwn requests?|cache poison|(workflow|actions|ci|command|template) (script )?injection|interpolated into a github actions|exploit\w* (the )?[\w./@-]+ (github actions )?workflow|hijacked [\w ]{0,30}workflow|jenkins|oidc (configuration|misconfig)|self-hosted runner|re-enabled|attacker-controlled pull-request|pull-request comment trigger|untrusted (pr|pull[- ]request)|upstream ci\/cd compromise|compromised publishing pipeline|publishing workflow compromise/,
     ],
     [
       'Account or token takeover',
-      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|misuse of the|trusted developer account|organization push access/,
+      /account (compromise|takeover|hijack)|compromised (maintainer|contributor|developer|co-founder|publisher|github|service)|stolen (github |npm )?(token|credential|publish)|hijacked|leaked|publisher access|publishing credentials|maintainer credentials|takeover|taken over|misuse of the|trusted developer account|organization push access|reused (password|credential)|credential reuse|password reset|expired (email )?domain|unexpired access token|compromised (\w+ )?(engineer|developer|maintainer|employee|staff) account|abused an? (npm |github )?token/,
     ],
     [
       'Repository tampering',
-      /force-push|tag|rebas|backdat|commits? (pushed|injected)|repository compromise|unreviewed commits/,
+      /force-push|(?<!dist-)\btags?\b|rebas|backdat|commits? (pushed|injected)|repository compromise|unreviewed commits|unauthorized (pushes|commits)|malicious change to the|action compromise/,
     ],
-    ['Malicious extension or plugin', /extension|plugin|skill|marketplace/],
+    ['Malicious extension or plugin', /extension(?![- ]method)|plugin|skill|marketplace/],
     [
       'Malicious package publication',
       /typosquat|malicious (package|crate|gem|module|npm|pypi)|published|publication|brand-squat|slopsquat|impersonat/,
     ],
     [
       'Platform or infrastructure flaw',
-      /vulnerab|isolation|certificate|misconfigur|signup-flow|bug|root credentials|error handling|automation/,
+      /vulnerab|isolation|certificate|misconfigur|signup-flow|\bbug|root credentials|error handling|automation|abandoned|dangling|expired (s3|bucket|cloud|external)|reclaimed|exploitation of|cve-\d{4}/,
     ],
   ],
   entryFallback: 'Unclear',
   target: [
     [
       'End users & browsers',
-      /browser|visitor|session|clipboard|end user|users|ios|payment-card|search queries/,
+      /browser|visitor|session|clipboard|end user|users|\bios\b|payment-card|search queries/,
     ],
-    ['CI/CD & cloud', /\bci\b|ci\/cd|runner|workflow|cloud|kubernetes|aws|build/],
-    ['Developer workstations', /developer|workstation|ide|host|machine|install|local/],
+    ['CI/CD & cloud', /\bci\b|ci\/cd|runner|workflow|\bcloud|kubernetes|\baws\b|\bbuild/],
+    ['Developer workstations', /developer|workstation|\bides?\b|\bhosts?\b|machine|install|\blocal\b/],
     ['Registries & platforms', /registry|spam|flood|repositories|infrastructure/],
   ],
   technique: [
@@ -116,7 +123,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Import / startup execution',
-      /\.pth|sitecustomize|import|startup|on require|when required|autoload|init function|static constructor|on activat|extension activates|when package code loaded|ctor/,
+      /\.pth|sitecustomize|\bimport(?!ant)|startup|on require|when required|autoload|init function|static constructor|on activat|extension activates|when package code loaded|\bctors?\b/,
     ],
     [
       'Account / token takeover',
@@ -133,7 +140,7 @@ export const RULES: RuleSet = {
     ],
     [
       'Phishing / social engineering',
-      /phishing|social engineer|recruiter|fake.interview|spearphish|lure|take-home|fake critical|impersonated a/,
+      /phishing|social engineer|recruiter|fake.interview|spearphish|\blures?\b|take-home|fake critical|impersonated a/,
     ],
     [
       'IDE / AI-agent auto-run',
@@ -141,24 +148,32 @@ export const RULES: RuleSet = {
     ],
     [
       'Blockchain dead-drop C2',
-      /solana|ethereum dead|ethereum c2|blockchain|icp canister|internet computer|\bsui\b|memo/,
+      /solana|ethereum dead|ethereum c2|blockchain|icp canister|internet computer|\bsui\b|\bmemo\b/,
     ],
     [
       'Steganography / hidden payload',
-      /steganograph|\bwav\b|fake.font|font asset|qr code|pastebin|dictionary/,
+      /steganograph|\bwav\b|fake.font|font asset|qr code|pastebin|dictionary|invisible[- ]character|unicode|encrypted (payload|blob)|remote dynamic dependenc|url-based dependenc/,
     ],
+    ['Dependency confusion', /dependency confusion|namespace confusion|internal-looking|substitution attack/],
     ['Self-propagating worm', /\bworm\b|self-propagat|self-spread|propagat/],
     ['Destructive / wiper', /wipe|wiper|destructive|deletion|rm -rf|kill switch|sabotage|shred|deletes/],
   ],
   impact: [
-    ['Destructive / sabotage', /wipe|destruct|deletion|sabotage|kill switch|crash/],
+    [
+      'Destructive / sabotage',
+      /wipe|destruct|deletion|sabotage|kill switch|crash|infinite loop|denial of service|overwrit/,
+    ],
     [
       'Backdoor / remote access',
       /\brat\b|backdoor|remote access|reverse shell|remote.code|remote command|shell access|remote payload|remote execution|c2 implant|botnet|hvnc/,
     ],
-    ['Crypto wallet theft', /wallet|crypto|seed|mnemonic|private key|\bsol\b|litecoin|recovery phrase/],
+    [
+      'Crypto wallet theft',
+      /wallet|crypto(?!-?min|graph|jack)|\bseeds?\b|mnemonic|private key|\bsol\b|litecoin|recovery phrase/,
+    ],
+    ['Cryptomining', /crypto-?min|cryptojack|coin ?miner|\bminers?\b|xmrig|monero/],
     ['Payment / card data', /payment|card|stripe|banking/],
-    ['Credential & secret theft', /credential|token|secret|api key|password|\.env|ssh key/],
+    ['Credential & secret theft', /credential|(?<!im)token|secret|api key|password|\.env|ssh key/],
     ['Spam, fraud & redirects', /spam|\bads?\b|ad-fraud|referral|affiliate|redirect|traffic|tracking|scam/],
   ],
 }

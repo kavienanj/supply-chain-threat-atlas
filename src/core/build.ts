@@ -1,5 +1,5 @@
 import { reach } from './reach'
-import { GREY, RULES } from './rules'
+import { GREY, RULES, type RuleSet } from './rules'
 import { nearest } from './similarity'
 import { allMatch, firstMatch, quarterOf, slug } from './text'
 import type { Dataset, Dim, Incident, ReportRow } from './types'
@@ -19,24 +19,22 @@ export function groupRows(rows: ReportRow[]): Map<string, ReportRow[]> {
   return groups
 }
 
-const normEco = (s: string) =>
+const normEco = (s: string, rules: RuleSet) =>
   (s || '')
     .split(';')
     .map((x) => x.trim())
     .filter(Boolean)
-    .map((p) => firstMatch(RULES.ecosystems, p.toLowerCase(), 'Other platforms'))
-
-const CAMPAIGN_ORDER = RULES.campaigns.map((c) => c[0])
+    .map((p) => firstMatch(rules.ecosystems, p.toLowerCase(), 'Other platforms'))
 
 /** Campaign families for one row. Hedged/negated attributions and copycats skip the DPRK family. */
-export function campaignsOf(r: ReportRow): string[] {
+export function campaignsOf(r: ReportRow, rules: RuleSet = RULES): string[] {
   const t = (r.Incident_Name + ' || ' + r.Threat_Actor).toLowerCase()
-  if (RULES.campaignSkip.test(t) || /copycat/i.test(r.Title))
-    return RULES.campaigns
+  if (rules.campaignSkip.test(t) || /copycat/i.test(r.Title))
+    return rules.campaigns
       .filter(([k]) => !k.startsWith('DPRK'))
       .filter(([, rx]) => rx.test(t))
       .map((x) => x[0])
-  return allMatch(RULES.campaigns, t)
+  return allMatch(rules.campaigns, t)
 }
 
 /** The row with the most narrative detail supplies the incident's text fields. */
@@ -72,16 +70,17 @@ function mode(values: string[]): string {
 }
 
 /** Merge rows into one incident with derived tags (without `near`, which needs the whole set). */
-export function buildIncident(id: string, rs: ReportRow[]): Incident {
+export function buildIncident(id: string, rs: ReportRow[], rules: RuleSet = RULES): Incident {
   const byDate = [...rs].sort((a, b) => a.Date.localeCompare(b.Date))
-  const eco = [...new Set(rs.flatMap((r) => normEco(r.Ecosystems)))]
+  const eco = [...new Set(rs.flatMap((r) => normEco(r.Ecosystems, rules)))]
   const tx = matchTexts(rs, eco)
   const base = tx.base
 
-  const fam = [...new Set(rs.flatMap(campaignsOf))].sort(
-    (a, b) => CAMPAIGN_ORDER.indexOf(a) - CAMPAIGN_ORDER.indexOf(b),
+  const order = rules.campaigns.map((c) => c[0])
+  const fam = [...new Set(rs.flatMap((r) => campaignsOf(r, rules)))].sort(
+    (a, b) => order.indexOf(a) - order.indexOf(b),
   )
-  let actorType = firstMatch(RULES.actorTypes, tx.actor, RULES.actorFallback)
+  let actorType = firstMatch(rules.actorTypes, tx.actor, rules.actorFallback)
   if (actorType === 'Alias or account only' && fam.length) actorType = 'Named group or campaign'
   if (fam.includes('AI agents as actors')) actorType = 'AI agent'
 
@@ -96,19 +95,19 @@ export function buildIncident(id: string, rs: ReportRow[]): Incident {
   const first = byDate[0].Date
   const last = byDate.at(-1)!.Date
 
-  let target = allMatch(RULES.target, tx.target)
+  let target = allMatch(rules.target, tx.target)
   if (eco.includes('Browser extensions') && !target.includes('End users & browsers'))
     target.unshift('End users & browsers')
   if (!target.length) target = ['Developer workstations']
 
-  const tech = allMatch(RULES.technique, tx.vector)
-  const imp = allMatch(RULES.impact, tx.impact)
+  const tech = allMatch(rules.technique, tx.vector)
+  const imp = allMatch(rules.impact, tx.impact)
 
   const v: Record<Dim, string[]> = {
     campaign: fam.length ? fam : ['Independent or unattributed'],
     actor: [actorType],
     eco: eco.length ? eco : ['Other platforms'],
-    entry: [firstMatch(RULES.entry, tx.entry, RULES.entryFallback)],
+    entry: [firstMatch(rules.entry, tx.entry, rules.entryFallback)],
     target,
     tech: tech.length ? tech : ['No technique tagged'],
     impact: imp.length ? imp : ['Not stated'],
@@ -157,11 +156,11 @@ function assignPrimary(list: Incident[]) {
 
 /**
  * The full pipeline: CSV rows → merged, tagged incidents sorted by first report date.
- * Rows missing a Title or Date are ignored.
+ * Rows missing a Title or Date are ignored. `rules` defaults to the live tagging rules.
  */
-export function buildDataset(rows: ReportRow[]): Dataset {
+export function buildDataset(rows: ReportRow[], rules: RuleSet = RULES): Dataset {
   const valid = rows.filter((r) => r.Title && r.Date)
-  const out = [...groupRows(valid)].map(([id, rs]) => buildIncident(id, rs))
+  const out = [...groupRows(valid)].map(([id, rs]) => buildIncident(id, rs, rules))
   assignPrimary(out)
   const near = nearest(out)
   out.forEach((d, i) => (d.near = near[i]))

@@ -2,17 +2,18 @@
  * Parity with the legacy single-file page: src/core must produce exactly what the original
  * index.html computed in the browser. The fixtures are frozen: baseline.csv is the dataset at
  * the time and baseline.json is the legacy page's output for it (both from git commit 4c77e7a).
- * This guards the merge/tag/similarity logic itself, so it never needs regenerating; when you
- * change RULES on purpose, update the tag snapshot instead (`npx vitest -u`) and, if a rule change
- * intentionally alters this baseline, say so in the commit and regenerate it from the new code.
+ * It runs with the frozen legacy rules (tests/fixtures/legacy-rules.ts), so it guards the
+ * merge/tag/similarity logic itself and never needs regenerating. When you change src/core/rules.ts
+ * on purpose, only the tag snapshot in rules.test.ts changes (`npx vitest -u`).
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildDataset, computeCategories, parseCsv } from '../../src/core'
+import { LEGACY_RULES } from '../fixtures/legacy-rules'
 
 const baseline = JSON.parse(readFileSync('tests/fixtures/baseline.json', 'utf8'))
 const { rows } = parseCsv(readFileSync('tests/fixtures/baseline.csv', 'utf8'))
-const ds = buildDataset(rows)
+const ds = buildDataset(rows, LEGACY_RULES)
 const cats = computeCategories(ds.incidents)
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6
 
