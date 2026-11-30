@@ -42,7 +42,12 @@ export interface AtlasState {
 
   setLoading(): void
   setError(msg: string): void
-  setData(d: { incidents: Incident[]; nReports: number; meta: DataMeta | null; preview?: string | null }): void
+  setData(d: {
+    incidents: Incident[]
+    nReports: number
+    meta: DataMeta | null
+    preview?: string | null
+  }): void
   setView(v: View): void
   setGraph(p: Partial<GraphOptions>): void
   setQ(q: string): void
@@ -125,7 +130,9 @@ export const useAtlas = create<AtlasState>()((set, get) => ({
   clearFilters: () => set({ q: '', f: emptyFilters(), range: null }),
   select: (sel) => set({ sel }),
   setSort: (k) =>
-    set((s) => ({ sort: [k, s.sort[0] === k ? (-s.sort[1] as 1 | -1) : k === 'date' || k === 'reports' ? -1 : 1] })),
+    set((s) => ({
+      sort: [k, s.sort[0] === k ? (-s.sort[1] as 1 | -1) : k === 'date' || k === 'reports' ? -1 : 1],
+    })),
   set: (p) => set(p),
 }))
 
@@ -143,4 +150,5 @@ export function useVisible() {
 }
 
 /** CSS colour for a value of a dimension (categorical slot, grey for the long tail). */
-export const colorOf = (cats: Categories, k: Dim, v: string) => `var(--chart-${(cats.slots[k]?.[v] ?? 7) + 1})`
+export const colorOf = (cats: Categories, k: Dim, v: string) =>
+  `var(--chart-${(cats.slots[k]?.[v] ?? 7) + 1})`

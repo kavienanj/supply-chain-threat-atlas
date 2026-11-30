@@ -25,7 +25,10 @@ if (errors.length) {
 
 const ds = buildDataset(rows)
 // Round similarity scores: 3 decimals is plenty for display and keeps the file small.
-const incidents = ds.incidents.map((d) => ({ ...d, near: d.near.map(([id, s]) => [id, Math.round(s * 1000) / 1000] as [string, number]) }))
+const incidents = ds.incidents.map((d) => ({
+  ...d,
+  near: d.near.map(([id, s]) => [id, Math.round(s * 1000) / 1000] as [string, number]),
+}))
 const file: DataFile = { schemaVersion: SCHEMA_VERSION, incidents, nReports: ds.nReports }
 const body = JSON.stringify(file)
 const hash = createHash('sha256').update(body).digest('hex').slice(0, 10)

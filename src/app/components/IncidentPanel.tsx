@@ -44,7 +44,10 @@ function Related({ d, right }: { d: Node; right: string }) {
       onClick={() => select(d.id)}
       className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-[13px] hover:bg-accent"
     >
-      <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(cats, color, d.p[color]) }} />
+      <span
+        className="size-2 shrink-0 rounded-full"
+        style={{ background: colorOf(cats, color, d.p[color]) }}
+      />
       <span className="min-w-0 flex-1 truncate">{short(d.name)}</span>
       <span className="num text-[11px] text-muted-foreground">{right}</span>
     </button>

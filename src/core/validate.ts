@@ -28,10 +28,15 @@ export function normUrl(u: string): string {
 /**
  * Validate CSV rows. Errors block publishing (CI fails); warnings are printed for review.
  */
-export function validateRows(rows: ReportRow[], columns: readonly string[], opts: ValidateOptions = {}): Issue[] {
+export function validateRows(
+  rows: ReportRow[],
+  columns: readonly string[],
+  opts: ValidateOptions = {},
+): Issue[] {
   const issues: Issue[] = []
   const missing = COLUMNS.filter((c) => !columns.includes(c))
-  if (missing.length) issues.push({ level: 'error', line: 0, message: `missing columns: ${missing.join(', ')}` })
+  if (missing.length)
+    issues.push({ level: 'error', line: 0, message: `missing columns: ${missing.join(', ')}` })
 
   const seenUrl = new Map<string, number>()
   const names = new Map<string, Set<string>>()
@@ -55,7 +60,12 @@ export function validateRows(rows: ReportRow[], columns: readonly string[], opts
     const m = id && CANONICAL_ID_RE.exec(id)
     // The ID year is when the incident began; it may predate the report, but not follow it.
     if (m && /^\d{4}-/.test(r.Date) && +m[1] > +r.Date.slice(0, 4))
-      issues.push({ level: 'warning', line, field: 'Incident_ID', message: `ID year ${m[1]} is after the report Date ${r.Date}` })
+      issues.push({
+        level: 'warning',
+        line,
+        field: 'Incident_ID',
+        message: `ID year ${m[1]} is after the report Date ${r.Date}`,
+      })
     if (id) {
       if (!names.has(id)) names.set(id, new Set())
       names.get(id)!.add(r.Incident_Name.trim())

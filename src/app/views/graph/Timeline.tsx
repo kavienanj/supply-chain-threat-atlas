@@ -141,7 +141,12 @@ export function Timeline() {
       <span className="pointer-events-none absolute top-1 left-3 text-[11.5px] text-muted-foreground">
         {range ? `${fmtDate(range[0])} – ${fmtDate(range[1])}` : HINT}
       </span>
-      <svg ref={ref} className="h-full w-full" role="img" aria-label="Incidents per month; drag to filter by time" />
+      <svg
+        ref={ref}
+        className="h-full w-full"
+        role="img"
+        aria-label="Incidents per month; drag to filter by time"
+      />
     </div>
   )
 }

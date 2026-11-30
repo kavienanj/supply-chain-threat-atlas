@@ -20,7 +20,13 @@ const TABS: { v: View; label: string }[] = [
 function Logo() {
   return (
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" className="shrink-0">
-      <path d="M6 7 13 15 19 6M13 15 21 20M13 15 5 20" className="stroke-muted-foreground" strokeWidth="1" fill="none" opacity=".7" />
+      <path
+        d="M6 7 13 15 19 6M13 15 21 20M13 15 5 20"
+        className="stroke-muted-foreground"
+        strokeWidth="1"
+        fill="none"
+        opacity=".7"
+      />
       <circle cx="6" cy="7" r="3" fill="var(--chart-1)" />
       <circle cx="19" cy="6" r="2.5" fill="var(--chart-2)" />
       <circle cx="13" cy="15" r="3.5" fill="var(--chart-3)" />
@@ -79,7 +85,12 @@ function ThemeToggle() {
   const [theme, setTheme] = useTheme()
   const dark = theme === 'dark'
   return (
-    <Button variant="ghost" size="icon-sm" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}
+    >
       {dark ? <SunIcon /> : <MoonIcon />}
     </Button>
   )

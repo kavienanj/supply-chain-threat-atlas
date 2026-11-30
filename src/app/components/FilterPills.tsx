@@ -7,7 +7,10 @@ import { useAtlas, useVisible } from '../store'
 
 function Pill({ label, value, onRemove }: { label: string; value: string; onRemove: () => void }) {
   return (
-    <Badge variant="secondary" className="h-6 gap-1 rounded-full border border-border pr-1 pl-2.5 text-xs font-normal">
+    <Badge
+      variant="secondary"
+      className="h-6 gap-1 rounded-full border border-border pr-1 pl-2.5 text-xs font-normal"
+    >
       <span className="text-muted-foreground">{label}</span>
       <span className="max-w-56 truncate">{value}</span>
       <button
@@ -34,9 +37,17 @@ export function FilterPills() {
       </span>
       {q && <Pill label="Search" value={q} onRemove={() => setQ('')} />}
       {DIM_KEYS.flatMap((k) =>
-        f[k].map((v) => <Pill key={k + v} label={DIMS[k]} value={short(v)} onRemove={() => toggleFilter(k, v)} />),
+        f[k].map((v) => (
+          <Pill key={k + v} label={DIMS[k]} value={short(v)} onRemove={() => toggleFilter(k, v)} />
+        )),
       )}
-      {range && <Pill label="Time" value={`${fmtDate(range[0])} – ${fmtDate(range[1])}`} onRemove={() => setRange(null)} />}
+      {range && (
+        <Pill
+          label="Time"
+          value={`${fmtDate(range[0])} – ${fmtDate(range[1])}`}
+          onRemove={() => setRange(null)}
+        />
+      )}
       <Button variant="link" size="xs" onClick={clearFilters} className="text-xs">
         Clear all
       </Button>

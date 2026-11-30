@@ -34,9 +34,7 @@ export function computeCategories(list: Incident[]): Categories {
     const order =
       k === 'quarter'
         ? values[k]
-        : [...values[k]].sort(
-            (a, b) => greyFirstLast(a, b) || (primary.get(b) || 0) - (primary.get(a) || 0),
-          )
+        : [...values[k]].sort((a, b) => greyFirstLast(a, b) || (primary.get(b) || 0) - (primary.get(a) || 0))
     const map: Record<string, number> = {}
     let slot = 0
     for (const v of order) {

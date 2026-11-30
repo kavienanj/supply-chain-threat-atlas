@@ -48,7 +48,10 @@ describe('csv', () => {
 
 describe('helpers', () => {
   it('reach picks the largest count and skips years', () => {
-    expect(reach('2.6 million weekly downloads across 18 packages')).toEqual([2.6e6, '2.6 million weekly downloads'])
+    expect(reach('2.6 million weekly downloads across 18 packages')).toEqual([
+      2.6e6,
+      '2.6 million weekly downloads',
+    ])
     expect(reach('in 2025 packages were hit')).toBeNull()
   })
   it('slug and short', () => {

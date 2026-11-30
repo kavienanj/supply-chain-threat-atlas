@@ -59,14 +59,19 @@ export default function IncidentsView() {
     <div className="mx-auto flex h-full max-w-[1240px] flex-col p-4 sm:p-6">
       <h1 className="text-xl font-semibold">Incident register</h1>
       <p className="mb-3 text-sm text-muted-foreground">
-        {rows.length} of {nodes.length} incidents match the current filters. Select a row to open it on the graph.
+        {rows.length} of {nodes.length} incidents match the current filters. Select a row to open it on the
+        graph.
       </p>
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto rounded-xl border bg-card">
         <table className="w-full table-fixed caption-bottom text-sm">
           <TableHeader className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
             <TableRow>
               {COLS.map((c) => (
-                <TableHead key={c.label} className={c.className} aria-sort={c.k === k ? (dir > 0 ? 'ascending' : 'descending') : undefined}>
+                <TableHead
+                  key={c.label}
+                  className={c.className}
+                  aria-sort={c.k === k ? (dir > 0 ? 'ascending' : 'descending') : undefined}
+                >
                   {c.k ? (
                     <button
                       type="button"
@@ -74,7 +79,8 @@ export default function IncidentsView() {
                       className="inline-flex items-center gap-1 hover:text-foreground"
                     >
                       {c.label}
-                      {c.k === k && (dir > 0 ? <ArrowUpIcon className="size-3" /> : <ArrowDownIcon className="size-3" />)}
+                      {c.k === k &&
+                        (dir > 0 ? <ArrowUpIcon className="size-3" /> : <ArrowDownIcon className="size-3" />)}
                     </button>
                   ) : (
                     c.label
@@ -99,13 +105,18 @@ export default function IncidentsView() {
                 >
                   <TableCell className="num text-xs">{d.first}</TableCell>
                   <TableCell className="truncate font-medium" title={d.name}>
-                    <span className="mr-2 inline-block size-2 rounded-full" style={{ background: colorOf(cats, 'campaign', d.p.campaign) }} />
+                    <span
+                      className="mr-2 inline-block size-2 rounded-full"
+                      style={{ background: colorOf(cats, 'campaign', d.p.campaign) }}
+                    />
                     {short(d.name)}
                   </TableCell>
                   <TableCell className="truncate max-lg:hidden">{short(d.p.campaign)}</TableCell>
                   <TableCell className="truncate max-md:hidden">{d.p.actor}</TableCell>
                   <TableCell className="truncate max-xl:hidden">{d.p.entry}</TableCell>
-                  <TableCell className="truncate text-muted-foreground max-sm:hidden">{d.v.eco.join(', ')}</TableCell>
+                  <TableCell className="truncate text-muted-foreground max-sm:hidden">
+                    {d.v.eco.join(', ')}
+                  </TableCell>
                   <TableCell className="num text-right">{d.reports.length}</TableCell>
                 </TableRow>
               )

@@ -6,10 +6,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Issue } from '@/core'
 import { COLUMNS, RULES, type Rule } from '@/core/lite'
+import { REPO_URL } from '../config'
 import { fmtDate } from '../lib/format'
 import { useAtlas } from '../store'
-
-const REPO_URL = 'https://github.com/'
 
 function RuleList({ title, rules }: { title: string; rules: Rule[] }) {
   return (
@@ -63,8 +62,9 @@ export default function DataView() {
       <h1 className="text-xl font-semibold">Data &amp; method</h1>
       {nodes.length > 0 && (
         <p className="text-muted-foreground">
-          {nReports} published write-ups from {vendors.size} research teams, {fmtDate(first)} to {fmtDate(last)}, merged into{' '}
-          {nodes.length} incident records ({nodes.filter((d) => d.overview).length} are overviews without an incident ID).
+          {nReports} published write-ups from {vendors.size} research teams, {fmtDate(first)} to{' '}
+          {fmtDate(last)}, merged into {nodes.length} incident records (
+          {nodes.filter((d) => d.overview).length} are overviews without an incident ID).
           {meta && ` Data built ${fmtDate(meta.generatedAt.slice(0, 10))}.`}
         </p>
       )}
@@ -83,19 +83,21 @@ export default function DataView() {
 
       <H2>How records are built</H2>
       <p>
-        Each row of <code className="text-[13px]">incidents.csv</code> is one published write-up. Rows sharing an{' '}
-        <code className="text-[13px]">Incident_ID</code> merge into one incident; rows without an ID (retrospectives,
-        landscape reports) stay as their own records and are drawn with a dashed outline. The richest row supplies the
-        narrative fields; ecosystems, campaigns and reports are unioned across rows. Merging, tagging and look-alike
-        similarity are computed once at build time, and the browser loads the result as JSON.
+        Each row of <code className="text-[13px]">incidents.csv</code> is one published write-up. Rows sharing
+        an <code className="text-[13px]">Incident_ID</code> merge into one incident; rows without an ID
+        (retrospectives, landscape reports) stay as their own records and are drawn with a dashed outline. The
+        richest row supplies the narrative fields; ecosystems, campaigns and reports are unioned across rows.
+        Merging, tagging and look-alike similarity are computed once at build time, and the browser loads the
+        result as JSON.
       </p>
 
       <H2>Derived attributes</H2>
       <p className="mb-3">
-        Grouping, colouring and filtering use attributes derived by keyword rules from the text columns. They are
-        deliberately simple so anyone can audit them (hover a rule to see its pattern). They live in{' '}
-        <code className="text-[13px]">src/core/rules.ts</code>; <code className="text-[13px]">npm run data:report</code> shows
-        which rule produced each tag for any incident.
+        Grouping, colouring and filtering use attributes derived by keyword rules from the text columns. They
+        are deliberately simple so anyone can audit them (hover a rule to see its pattern). They live in{' '}
+        <code className="text-[13px]">src/core/rules.ts</code>;{' '}
+        <code className="text-[13px]">npm run data:report</code> shows which rule produced each tag for any
+        incident.
       </p>
       <div className="space-y-3">
         <RuleList title="Campaign families" rules={RULES.campaigns} />
@@ -109,24 +111,29 @@ export default function DataView() {
 
       <H2>Attribution caveat</H2>
       <p>
-        Campaign families and actor types follow how each report describes the operator. Many attributions in the sources
-        are hedged (“linked to”, “tentative”, “claimed”). The detail panel always shows the record’s own actor wording;
-        treat families as reported, not confirmed. “Reported reach” is the largest count of packages, repositories,
-        installs, downloads, users or secrets mentioned, and is not comparable across incidents.
+        Campaign families and actor types follow how each report describes the operator. Many attributions in
+        the sources are hedged (“linked to”, “tentative”, “claimed”). The detail panel always shows the
+        record’s own actor wording; treat families as reported, not confirmed. “Reported reach” is the largest
+        count of packages, repositories, installs, downloads, users or secrets mentioned, and is not
+        comparable across incidents.
       </p>
 
       <H2>Adding incidents</H2>
       <p>
-        Append rows with <code className="text-[13px]">npm run data:add</code> (it rejects duplicates, merges new write-ups
-        into existing incidents and shows the derived tags), then open a pull request. CI validates the file and the site
-        rebuilds itself. Columns:
+        Append rows with <code className="text-[13px]">npm run data:add</code> (it rejects duplicates, merges
+        new write-ups into existing incidents and shows the derived tags), then open a pull request. CI
+        validates the file and the site rebuilds itself. Columns:
       </p>
-      <p className="mt-2 rounded-lg border bg-muted p-3 font-mono text-xs break-words">{COLUMNS.join(', ')}</p>
+      <p className="mt-2 rounded-lg border bg-muted p-3 font-mono text-xs break-words">
+        {COLUMNS.join(', ')}
+      </p>
 
       <Card className="mt-4">
         <CardHeader>
           <CardTitle>Preview a CSV locally</CardTitle>
-          <CardDescription>Check a new file before publishing. It is processed in your browser and never uploaded.</CardDescription>
+          <CardDescription>
+            Check a new file before publishing. It is processed in your browser and never uploaded.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <input
@@ -184,7 +191,12 @@ export default function DataView() {
               <TableRow key={name}>
                 <TableCell>
                   {homepage(name) ? (
-                    <a href={homepage(name)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                    <a
+                      href={homepage(name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 hover:underline"
+                    >
                       {name} <ExternalLinkIcon className="size-3 text-muted-foreground" />
                     </a>
                   ) : (
@@ -198,10 +210,15 @@ export default function DataView() {
         </TableBody>
       </Table>
       <p className="mt-6 text-xs text-muted-foreground">
-        Code MIT · data CC BY 4.0 — please credit the original sources linked in each record.{' '}
-        <a className="underline" href={REPO_URL} target="_blank" rel="noopener noreferrer">
-          Source on GitHub
-        </a>
+        Code MIT · data CC BY 4.0 — please credit the original sources linked in each record.
+        {REPO_URL && (
+          <>
+            {' '}
+            <a className="underline" href={REPO_URL} target="_blank" rel="noopener noreferrer">
+              Source on GitHub
+            </a>
+          </>
+        )}
       </p>
     </div>
   )

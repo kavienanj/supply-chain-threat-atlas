@@ -6,7 +6,18 @@ import { cn } from '@/lib/utils'
 import { DIMS, short, type Dim } from '@/core/lite'
 import { colorOf, useAtlas, useVisible } from '../store'
 
-const FACET_ORDER: Dim[] = ['actor', 'campaign', 'eco', 'entry', 'target', 'tech', 'impact', 'vendor', 'category', 'quarter']
+const FACET_ORDER: Dim[] = [
+  'actor',
+  'campaign',
+  'eco',
+  'entry',
+  'target',
+  'tech',
+  'impact',
+  'vendor',
+  'category',
+  'quarter',
+]
 
 /** Filter groups: one accordion item per dimension, checkbox per value with live counts. */
 export function FacetPanel() {
@@ -20,7 +31,9 @@ export function FacetPanel() {
   const counts = useMemo(() => {
     const c = {} as Record<Dim, Map<string, number>>
     for (const k of FACET_ORDER) c[k] = new Map()
-    for (const d of nodes) if (ids.has(d.id)) for (const k of FACET_ORDER) for (const v of d.v[k]) c[k].set(v, (c[k].get(v) ?? 0) + 1)
+    for (const d of nodes)
+      if (ids.has(d.id))
+        for (const k of FACET_ORDER) for (const v of d.v[k]) c[k].set(v, (c[k].get(v) ?? 0) + 1)
     return c
   }, [nodes, ids])
 
@@ -51,7 +64,10 @@ export function FacetPanel() {
                     )}
                   >
                     <Checkbox id={id} checked={checked} onCheckedChange={() => toggle(k, v)} />
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: colorOf(cats, k, v) }} />
+                    <span
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ background: colorOf(cats, k, v) }}
+                    />
                     <span className="min-w-0 flex-1 truncate">{short(v)}</span>
                     <span className="num text-[11px] text-muted-foreground">{n}</span>
                   </label>

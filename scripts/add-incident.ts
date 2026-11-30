@@ -11,15 +11,7 @@
  * similar existing incidents are listed so you can re-run with an explicit Incident_ID to merge.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
-import {
-  COLUMNS,
-  explainTags,
-  formatCsv,
-  normUrl,
-  short,
-  validateRows,
-  type ReportRow,
-} from '../src/core'
+import { COLUMNS, explainTags, formatCsv, normUrl, short, validateRows, type ReportRow } from '../src/core'
 import { bold, CSV_PATH, dim, green, printIssues, readCsv, readSources, red, yellow } from './lib/data'
 
 const args = process.argv.slice(2)
@@ -103,7 +95,9 @@ let rejected = 0
 for (const [n, part] of incoming.entries()) {
   const r = Object.fromEntries(COLUMNS.map((c) => [c, String(part[c] ?? '').trim()])) as unknown as ReportRow
   r.Category ||= 'Supply Chain'
-  for (const c of columns) if (!(c in r)) (r as unknown as Record<string, string>)[c] = String((part as Record<string, unknown>)[c] ?? '')
+  for (const c of columns)
+    if (!(c in r))
+      (r as unknown as Record<string, string>)[c] = String((part as Record<string, unknown>)[c] ?? '')
   const label = `#${n + 1} ${bold(r.Title || '(no title)')}`
   console.log(`\n${label}\n${dim(r.Blog_URL)}`)
 
@@ -137,7 +131,8 @@ for (const [n, part] of incoming.entries()) {
       console.log(yellow(`  + new incident ${r.Incident_ID} (proposed)`))
       if (similar.length) {
         console.log('    similar existing incidents: set "Incident_ID" to one of these to merge instead')
-        for (const [k, s] of similar) console.log(`    ${(s * 100).toFixed(0).padStart(3)}%  ${k.id}  ${dim([...k.names][0])}`)
+        for (const [k, s] of similar)
+          console.log(`    ${(s * 100).toFixed(0).padStart(3)}%  ${k.id}  ${dim([...k.names][0])}`)
       }
     }
   }
@@ -176,7 +171,9 @@ for (const id of new Set(accepted.map((r) => r.Incident_ID))) {
   for (const t of explainTags(id, rows)) {
     const head = t.dim === last ? ' '.repeat(10) : t.dim.padEnd(10)
     last = t.dim
-    console.log(`  ${dim(head)}${t.value}${t.note ? dim(`  (${t.note})`) : ''}${t.evidence ? dim(`  ← ${t.evidence}`) : ''}`)
+    console.log(
+      `  ${dim(head)}${t.value}${t.note ? dim(`  (${t.note})`) : ''}${t.evidence ? dim(`  ← ${t.evidence}`) : ''}`,
+    )
   }
 }
 
@@ -186,8 +183,16 @@ if (blocking.length) {
   process.exit(1)
 }
 if (!write) {
-  console.log(yellow(`Preview only: ${accepted.length} row(s) would be added${rejected ? `, ${rejected} rejected` : ''}. Re-run with --write to save.`))
+  console.log(
+    yellow(
+      `Preview only: ${accepted.length} row(s) would be added${rejected ? `, ${rejected} rejected` : ''}. Re-run with --write to save.`,
+    ),
+  )
 } else {
   writeFileSync(CSV_PATH, formatCsv(merged, columns))
-  console.log(green(`✓ added ${accepted.length} row(s) to ${CSV_PATH}${rejected ? ` (${rejected} rejected)` : ''}. Next: npm run data:check && npm test`))
+  console.log(
+    green(
+      `✓ added ${accepted.length} row(s) to ${CSV_PATH}${rejected ? ` (${rejected} rejected)` : ''}. Next: npm run data:check && npm test`,
+    ),
+  )
 }

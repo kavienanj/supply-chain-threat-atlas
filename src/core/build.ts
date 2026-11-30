@@ -133,7 +133,9 @@ export function buildIncident(id: string, rs: ReportRow[]): Incident {
     reach: rr ? rr[0] : null,
     reachText: rr ? rr[1] : null,
     vendors,
-    reports: [...rs].sort((a, b) => b.Date.localeCompare(a.Date)).map((r) => ({ t: r.Title, d: r.Date, s: r.Source, u: r.Blog_URL })),
+    reports: [...rs]
+      .sort((a, b) => b.Date.localeCompare(a.Date))
+      .map((r) => ({ t: r.Title, d: r.Date, s: r.Source, u: r.Blog_URL })),
     v,
     p: {} as Record<Dim, string>,
     near: [],

@@ -29,7 +29,10 @@ function BarList({ k, list }: { k: Dim; list: Node[] }) {
           className="group grid w-full grid-cols-[minmax(0,1fr)_40px] items-center gap-2 text-left text-[13px]"
         >
           <span className="relative h-7 overflow-hidden rounded-md bg-muted group-aria-pressed:ring-2 group-aria-pressed:ring-primary">
-            <span className="absolute inset-y-0 left-0 rounded-md bg-heat-2/70 transition-[width]" style={{ width: `${(n / mx) * 100}%` }} />
+            <span
+              className="absolute inset-y-0 left-0 rounded-md bg-heat-2/70 transition-[width]"
+              style={{ width: `${(n / mx) * 100}%` }}
+            />
             <span className="relative block truncate px-2 leading-7">{short(v)}</span>
           </span>
           <span className="num text-right text-xs text-muted-foreground">{n}</span>
@@ -60,7 +63,10 @@ function Heatmap({ list }: { list: Node[] }) {
             : 'bg-heat-4 text-background'
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[680px] gap-0.5 text-xs" style={{ gridTemplateColumns: `minmax(170px,1.6fr) repeat(${ecos.length}, minmax(54px,1fr))` }}>
+      <div
+        className="grid min-w-[680px] gap-0.5 text-xs"
+        style={{ gridTemplateColumns: `minmax(170px,1.6fr) repeat(${ecos.length}, minmax(54px,1fr))` }}
+      >
         <div />
         {ecos.map((e) => (
           <div key={e} className="flex items-end p-1 text-[11.5px] leading-tight text-muted-foreground">
@@ -80,7 +86,10 @@ function Heatmap({ list }: { list: Node[] }) {
                 onClick={() =>
                   setFilters({ tech: [...new Set([...f.tech, t])], eco: [...new Set([...f.eco, e])] })
                 }
-                className={cn('num min-h-7 rounded-sm text-[11.5px] hover:ring-2 hover:ring-ring', shade(grid[i][j]))}
+                className={cn(
+                  'num min-h-7 rounded-sm text-[11.5px] hover:ring-2 hover:ring-ring',
+                  shade(grid[i][j]),
+                )}
               >
                 {grid[i][j] || ''}
               </button>
@@ -107,13 +116,16 @@ function Volume({ list }: { list: Node[] }) {
     const config: ChartConfig = Object.fromEntries(
       slots.map((s) => {
         const vs = buckets.get(s)!
-        return [`s${s}`, { label: vs.length === 1 ? short(vs[0]) : `Other (${vs.length})`, color: `var(--chart-${s + 1})` }]
+        return [
+          `s${s}`,
+          { label: vs.length === 1 ? short(vs[0]) : `Other (${vs.length})`, color: `var(--chart-${s + 1})` },
+        ]
       }),
     )
     const months = new Map<string, Record<string, number | string>>()
     const first = nodes.length ? nodes[0].first.slice(0, 7) : ''
     const last = nodes.length ? nodes.reduce((m, d) => (d.first > m ? d.first : m), '').slice(0, 7) : ''
-    for (let m = first; m && m <= last; ) {
+    for (let m = first; m && m <= last;) {
       months.set(m, Object.fromEntries([['month', m], ...slots.map((s) => [`s${s}`, 0])]))
       const [y, mo] = m.split('-').map(Number)
       m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, '0')}`
@@ -139,7 +151,12 @@ function Volume({ list }: { list: Node[] }) {
           />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} />
           <ChartTooltip
-            content={<ChartTooltipContent labelFormatter={(m) => fmtMonth(String(m) + '-01')} hideIndicator={false} />}
+            content={
+              <ChartTooltipContent
+                labelFormatter={(m) => fmtMonth(String(m) + '-01')}
+                hideIndicator={false}
+              />
+            }
           />
           {slots.map((s, i) => (
             <Bar
@@ -219,7 +236,10 @@ function Campaigns({ list }: { list: Node[] }) {
             }}
           >
             <TableCell className="font-medium">
-              <span className="mr-2 inline-block size-2 rounded-full" style={{ background: colorOf(cats, 'campaign', r.c) }} />
+              <span
+                className="mr-2 inline-block size-2 rounded-full"
+                style={{ background: colorOf(cats, 'campaign', r.c) }}
+              />
               {r.c}
             </TableCell>
             <TableCell className="num text-right">{r.n}</TableCell>
@@ -250,7 +270,8 @@ export default function AnalyticsView() {
   const nodes = useAtlas((s) => s.nodes)
   const color = useAtlas((s) => s.graph.color)
   const { list, filtered } = useVisible()
-  const pct = (fn: (d: Node) => boolean) => (list.length ? Math.round((list.filter(fn).length / list.length) * 100) + '%' : '–')
+  const pct = (fn: (d: Node) => boolean) =>
+    list.length ? Math.round((list.filter(fn).length / list.length) * 100) + '%' : '–'
   const campaigns = new Set(list.flatMap((d) => d.v.campaign).filter((c) => !GREY.has(c))).size
 
   const card = (title: string, sub: string, body: React.ReactNode, wide = false) => (
@@ -277,7 +298,10 @@ export default function AnalyticsView() {
         <Kpi value={list.length} label="Incidents" />
         <Kpi value={list.reduce((s, d) => s + d.reports.length, 0)} label="Vendor reports" />
         <Kpi value={campaigns} label="Named campaigns" />
-        <Kpi value={pct((d) => d.v.impact.includes('Credential & secret theft'))} label="Steal credentials or secrets" />
+        <Kpi
+          value={pct((d) => d.v.impact.includes('Credential & secret theft'))}
+          label="Steal credentials or secrets"
+        />
         <Kpi value={pct((d) => d.v.eco.includes('npm'))} label="Involve npm" />
         <Kpi value={pct((d) => d.p.actor === 'Unattributed')} label="Unattributed" />
       </div>
@@ -288,12 +312,22 @@ export default function AnalyticsView() {
           <Volume list={list} />,
           true,
         )}
-        {card('Technique × ecosystem', 'Number of incidents using each technique in each ecosystem. Darker means more.', <Heatmap list={list} />, true)}
+        {card(
+          'Technique × ecosystem',
+          'Number of incidents using each technique in each ecosystem. Darker means more.',
+          <Heatmap list={list} />,
+          true,
+        )}
         {card('Threat actor type', 'As attributed in the reporting', <BarList k="actor" list={list} />)}
         {card('Initial access', 'How the attacker got in, first match', <BarList k="entry" list={list} />)}
         {card('Target surface', 'Where the payload runs or who it hurts', <BarList k="target" list={list} />)}
         {card('Impact', 'An incident can carry several', <BarList k="impact" list={list} />)}
-        {card('Campaigns', 'Named operators or malware lineages; click a row to see it on the graph', <Campaigns list={list} />, true)}
+        {card(
+          'Campaigns',
+          'Named operators or malware lineages; click a row to see it on the graph',
+          <Campaigns list={list} />,
+          true,
+        )}
       </div>
     </div>
   )

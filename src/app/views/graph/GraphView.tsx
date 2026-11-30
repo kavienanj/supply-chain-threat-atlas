@@ -17,7 +17,10 @@ function Hud() {
   const g = useAtlas((s) => s.graph)
   const { list } = useVisible()
   const reports = list.reduce((s, d) => s + d.reports.length, 0)
-  const camps = useMemo(() => new Set(list.flatMap((d) => d.v.campaign).filter((c) => !GREY.has(c))).size, [list])
+  const camps = useMemo(
+    () => new Set(list.flatMap((d) => d.v.campaign).filter((c) => !GREY.has(c))).size,
+    [list],
+  )
   const chip = 'h-6 rounded-md border bg-card/90 px-2 text-xs font-normal text-muted-foreground backdrop-blur'
   return (
     <div className="pointer-events-none absolute top-2.5 left-3 z-10 flex flex-wrap gap-1.5">
@@ -31,7 +34,8 @@ function Hud() {
         <b className="num font-medium text-foreground">{camps}</b> campaigns
       </Badge>
       <Badge variant="outline" className={chip + ' max-md:hidden'}>
-        {g.layout === 'swim' ? 'Lanes' : 'Clusters'}: <b className="font-medium text-foreground">{DIMS[g.group]}</b>
+        {g.layout === 'swim' ? 'Lanes' : 'Clusters'}:{' '}
+        <b className="font-medium text-foreground">{DIMS[g.group]}</b>
         {g.layout === 'clusters' && g.sub !== 'none' && (
           <>
             {' › '}
@@ -61,7 +65,9 @@ export default function GraphView({ active }: { active: boolean }) {
   const { ids } = useVisible()
 
   useEffect(() => {
-    const e = new GraphEngine(svgRef.current!, tipRef.current!, { onSelect: (id) => useAtlas.getState().select(id) })
+    const e = new GraphEngine(svgRef.current!, tipRef.current!, {
+      onSelect: (id) => useAtlas.getState().select(id),
+    })
     engine.current = e
     const stage = stageRef.current!
     const ro = new ResizeObserver(() => e.resize(stage.clientWidth, stage.clientHeight))
@@ -126,22 +132,49 @@ export default function GraphView({ active }: { active: boolean }) {
 
       <div className="relative grid min-h-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden">
         <div ref={stageRef} className="graph-stage relative overflow-hidden">
-          <svg ref={svgRef} className="absolute inset-0 size-full" role="img" aria-label="Incident relationship graph" />
+          <svg
+            ref={svgRef}
+            className="absolute inset-0 size-full"
+            role="img"
+            aria-label="Incident relationship graph"
+          />
           <Hud />
           <Legend />
           <div className="absolute right-3 bottom-2.5 z-10 flex gap-1 max-sm:top-11 max-sm:bottom-auto">
             {!wide && (
-              <Button variant="outline" size="sm" onClick={() => set({ controlsOpen: true })} className="bg-card/90">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => set({ controlsOpen: true })}
+                className="bg-card/90"
+              >
                 <SlidersHorizontalIcon /> Controls
               </Button>
             )}
-            <Button variant="outline" size="icon-sm" className="bg-card/90" aria-label="Zoom in" onClick={() => engine.current?.zoomBy(1.4)}>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              className="bg-card/90"
+              aria-label="Zoom in"
+              onClick={() => engine.current?.zoomBy(1.4)}
+            >
               <PlusIcon />
             </Button>
-            <Button variant="outline" size="icon-sm" className="bg-card/90" aria-label="Zoom out" onClick={() => engine.current?.zoomBy(1 / 1.4)}>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              className="bg-card/90"
+              aria-label="Zoom out"
+              onClick={() => engine.current?.zoomBy(1 / 1.4)}
+            >
               <MinusIcon />
             </Button>
-            <Button variant="outline" size="sm" className="bg-card/90" onClick={() => engine.current?.fit(true)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="bg-card/90"
+              onClick={() => engine.current?.fit(true)}
+            >
               <MaximizeIcon /> Fit
             </Button>
           </div>

@@ -17,7 +17,15 @@ const snippet = (txt: string, rx: RegExp) => {
   if (!m) return null
   const a = Math.max(0, m.index - 30)
   const b = Math.min(txt.length, m.index + m[0].length + 30)
-  return (a ? '…' : '') + txt.slice(a, m.index) + '[' + m[0] + ']' + txt.slice(m.index + m[0].length, b) + (b < txt.length ? '…' : '')
+  return (
+    (a ? '…' : '') +
+    txt.slice(a, m.index) +
+    '[' +
+    m[0] +
+    ']' +
+    txt.slice(m.index + m[0].length, b) +
+    (b < txt.length ? '…' : '')
+  )
 }
 
 const ruleFor = (rules: Rule[], label: string) => rules.find(([k]) => k === label)?.[1]
@@ -41,7 +49,13 @@ export function explainTags(id: string, rows: ReportRow[]): TagReason[] {
       out.push({ dim: 'campaign', value, source: '—', evidence: null, note: 'no campaign rule matched' })
       continue
     }
-    push('campaign', value, 'Incident_Name + Threat_Actor', (row.Incident_Name + ' || ' + row.Threat_Actor).toLowerCase(), RULES.campaigns)
+    push(
+      'campaign',
+      value,
+      'Incident_Name + Threat_Actor',
+      (row.Incident_Name + ' || ' + row.Threat_Actor).toLowerCase(),
+      RULES.campaigns,
+    )
   }
 
   const actor = d.v.actor[0]
@@ -63,16 +77,46 @@ export function explainTags(id: string, rows: ReportRow[]): TagReason[] {
     out.push({ dim: 'eco', value, source: 'Ecosystems', evidence: rows.map((r) => r.Ecosystems).join(' ; ') })
 
   const entry = d.v.entry[0]
-  push('entry', entry, 'Attack_Vectors + Incident_Types (richest row)', tx.entry, RULES.entry, entry === RULES.entryFallback ? 'fallback: no rule matched' : undefined)
+  push(
+    'entry',
+    entry,
+    'Attack_Vectors + Incident_Types (richest row)',
+    tx.entry,
+    RULES.entry,
+    entry === RULES.entryFallback ? 'fallback: no rule matched' : undefined,
+  )
 
   for (const value of d.v.target)
-    push('target', value, 'Impact + Artifact_Types + ecosystems', tx.target, RULES.target, ruleFor(RULES.target, value) && snippet(tx.target, ruleFor(RULES.target, value)!) ? undefined : 'default / added for browser extensions')
+    push(
+      'target',
+      value,
+      'Impact + Artifact_Types + ecosystems',
+      tx.target,
+      RULES.target,
+      ruleFor(RULES.target, value) && snippet(tx.target, ruleFor(RULES.target, value)!)
+        ? undefined
+        : 'default / added for browser extensions',
+    )
 
   for (const value of d.v.tech)
-    push('tech', value, 'Attack_Vectors + Incident_Types + Artifact_Types (all rows)', tx.vector, RULES.technique, ruleFor(RULES.technique, value) ? undefined : 'no technique rule matched')
+    push(
+      'tech',
+      value,
+      'Attack_Vectors + Incident_Types + Artifact_Types (all rows)',
+      tx.vector,
+      RULES.technique,
+      ruleFor(RULES.technique, value) ? undefined : 'no technique rule matched',
+    )
 
   for (const value of d.v.impact)
-    push('impact', value, 'Impact + Title (all rows)', tx.impact, RULES.impact, ruleFor(RULES.impact, value) ? undefined : 'no impact rule matched')
+    push(
+      'impact',
+      value,
+      'Impact + Title (all rows)',
+      tx.impact,
+      RULES.impact,
+      ruleFor(RULES.impact, value) ? undefined : 'no impact rule matched',
+    )
 
   return out
 }

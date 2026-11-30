@@ -1,36 +1,70 @@
 # Supply-Chain Threat Atlas
 
-An interactive threat-intel dashboard for a curated list of software supply-chain security incidents. Runs entirely in the browser: no build step, no backend.
+An interactive threat-intel atlas of software supply-chain security incidents: malicious packages, hijacked CI/CD pipelines, compromised maintainer accounts, rogue IDE and browser extensions. Every record links back to the public write-ups it is built from.
 
-## Features
-- **Graph**: incidents as nodes, clustered by ecosystem, threat actor type, entry vector, target, technique, impact, vendor, quarter or category. Node size, colour and proximity encode attributes; look-alike links use Jaccard similarity. Click a node for details and blog links.
-- **Analytics**: monthly trend, technique × ecosystem heatmap, bar charts, campaign table.
-- **Incidents**: sortable, searchable table.
-- **Data & method**: how incidents are merged and tagged, plus a CSV preview.
-- Timeline brush, search, filters, shareable `#i-<slug>` deep links, mobile-friendly controls panel.
+**Views**
 
-## Run locally
-The page loads `incidents.csv` with `fetch`, so serve it over HTTP:
+- **Graph**: incidents as nodes, clustered or laid out in swimlanes by actor type, ecosystem, initial access, target, technique, impact, campaign, vendor, quarter or category. Size, colour and proximity encode attributes; campaign threads and look-alike links (Jaccard similarity) connect related incidents. Click a node for details and source links.
+- **Analytics**: KPIs, monthly volume, technique × ecosystem heatmap, breakdowns and a campaign table. Click anything to filter.
+- **Incidents**: a sortable, virtualised register.
+- **Data & method**: how records are merged and tagged, downloads, and a local CSV preview.
+
+Search (`/`), a command palette (`⌘K` / `Ctrl+K`), a time brush, filter pills, light/dark themes and a mobile layout. The full view state lives in the URL, so any view can be shared.
+
+## Quick start
 
 ```bash
-python3 -m http.server 8000
-# open http://localhost:8000
+npm install
+npm run dev        # builds the data, then serves http://localhost:5173
 ```
 
-## Deploy
-Works as-is on GitHub Pages (Settings → Pages → deploy from branch, root).
+Requires Node 20+.
 
-## Adding data
-Append rows to `incidents.csv` and reload; every view rebuilds itself.
+| Command                                   | What it does                                               |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                             | Dev server (runs `data:build` first)                       |
+| `npm run build` / `preview`               | Production build into `dist/` / serve it                   |
+| `npm test`                                | Unit tests: legacy parity, tag snapshot, schema            |
+| `npm run typecheck` / `lint`              | TypeScript / oxlint                                        |
+| `npm run data:check`                      | Validate `data/incidents.csv`                              |
+| `npm run data:add -- file.json [--write]` | Add write-ups safely (see [CONTRIBUTING](CONTRIBUTING.md)) |
+| `npm run data:report -- <id or text>`     | Explain which rule produced each tag                       |
 
-Columns: `Title, Date, Category, Source, Blog_URL, Ecosystems, Artifact_Types, Incident_Types, Attack_Vectors, Incident_Name, Threat_Actor, Impact, Incident_ID`
+## How it works
 
-- Rows sharing an `Incident_ID` merge into one incident.
-- Rows without an ID (retrospectives, landscape reports) stay separate and are drawn with a dashed outline.
-- Actor type, entry, target, technique and impact tags are derived from keyword rules (see the *Data & method* tab) and are approximate; attributions in the sources are often hedged.
+```
+data/incidents.csv ──▶ scripts/build-data.ts ──▶ public/data/meta.json
+  (one row per          validate · merge by ID ·     public/data/incidents.<hash>.json
+   vendor report)       tag · similarity (src/core)  public/data/incidents.csv
+                                                          │
+                                         browser: fetch meta → hashed JSON → render
+```
 
-## Tech
-Single-file HTML + [D3 v7](https://d3js.org) (loaded from cdnjs).
+- **`src/core/`** is a framework-free TypeScript library (no DOM, no React). It holds the CSV schema, the keyword `RULES` that derive actor type, initial access, target, technique, impact and campaign, row merging, reach extraction, look-alike similarity, category colours and filtering. It runs in Node (build scripts, tests) and in the browser (CSV preview).
+- **All the heavy work happens at build time.** The browser downloads pre-tagged JSON. `meta.json` is revalidated on every visit, and the data file name carries a content hash so it can be cached forever. Loading has a timeout, a retry, a schema-version check, and loading and error states.
+- **`src/app/`** is the React app: a zustand store synced to the URL hash, a D3 force-graph engine (`views/graph/engine.ts`), and views built from [shadcn/ui](https://ui.shadcn.com) components (`src/components/ui/`). Views are code-split.
+
+Stack: Vite, React 19, TypeScript, Tailwind CSS v4, shadcn/ui (Radix), D3 modules, Recharts, zustand, zod, Vitest.
+
+## Data
+
+- `data/incidents.csv` is the source of truth, one row per published write-up. Columns: `Title, Date, Category, Source, Blog_URL, Ecosystems, Artifact_Types, Incident_Types, Attack_Vectors, Incident_Name, Threat_Actor, Impact, Incident_ID`.
+- Rows sharing an `Incident_ID` merge into one incident. Rows without one (retrospectives, landscape reports) stay separate and are drawn with a dashed outline.
+- Derived tags come from keyword rules (`src/core/rules.ts`). They are approximate, and attributions in the sources are often hedged.
+- `data/sources.json` lists the research teams cited.
+
+To add incidents, see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+
+## Deploy (GitHub Pages)
+
+1. Push to GitHub.
+2. In **Settings → Pages → Source**, choose **GitHub Actions**.
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which validates the data, runs the tests, builds and publishes. Pull requests run the same checks (`ci.yml`). A manual link checker (`links.yml`) looks for dead source URLs.
+
+The build uses relative paths and hash routing, so it works under any repository name with no configuration.
 
 ## License
-Code: add a license of your choice (e.g. MIT). Incident data: please credit the original sources linked in each row.
+
+- Code: [MIT](LICENSE).
+- Incident data (`data/`): [CC BY 4.0](data/LICENSE). Please also credit the original research linked in each record.

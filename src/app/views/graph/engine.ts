@@ -166,7 +166,10 @@ export class GraphEngine {
     this.o = o
     const relayout = !prev || LAYOUT_KEYS.some((k) => prev[k] !== o[k])
     if (!prev || prev.size !== o.size) for (const d of this.nodes) d.r = radius(d, o.size)
-    if (relayout) this.layout(!!prev && prev.size !== o.size && LAYOUT_KEYS.every((k) => k === 'size' || prev[k] === o[k]))
+    if (relayout)
+      this.layout(
+        !!prev && prev.size !== o.size && LAYOUT_KEYS.every((k) => k === 'size' || prev[k] === o[k]),
+      )
     else {
       this.render()
       if (prev.legendOpen !== o.legendOpen && this.autoFit) this.fit(true)
@@ -210,7 +213,10 @@ export class GraphEngine {
     }
     const k = Math.min((this.W - 2 * side - lw) / (x1 - x0), (this.H - top - bot) / (y1 - y0), 2.4)
     const t = zoomIdentity
-      .translate(lw + (this.W - lw) / 2 - (k * (x0 + x1)) / 2, top + (this.H - top - bot) / 2 - (k * (y0 + y1)) / 2)
+      .translate(
+        lw + (this.W - lw) / 2 - (k * (x0 + x1)) / 2,
+        top + (this.H - top - bot) / 2 - (k * (y0 + y1)) / 2,
+      )
       .scale(k)
     if (!(this.svg.node()!.clientWidth > 0)) {
       this.pendingFit = true
@@ -273,20 +279,24 @@ export class GraphEngine {
         d.tx = x(d.t0)
         d.ty = top + bh * (names.indexOf(laneOf(d)) + 0.5)
       }
-      this.sim.force('x', forceX<Node>((d) => d.tx!).strength(0.9)).force('y', forceY<Node>((d) => d.ty!).strength(0.12))
+      this.sim
+        .force('x', forceX<Node>((d) => d.tx!).strength(0.9))
+        .force('y', forceY<Node>((d) => d.ty!).strength(0.12))
     } else {
       this.lanes = null
       const sub = o.sub === 'none' ? null : o.sub
       type Leaf = { k: string | null; nodes: Node[]; value: number }
       type Branch = { k: string; children: Leaf[] }
-      const leaf = (k: string | null, nodes: Node[]): Leaf => ({ k, nodes, value: sum(nodes, (d) => (d.r + 2.5) ** 2) })
+      const leaf = (k: string | null, nodes: Node[]): Leaf => ({
+        k,
+        nodes,
+        value: sum(nodes, (d) => (d.r + 2.5) ** 2),
+      })
       const root = {
-        children: d3groups(N, (d) => d.p[o.group]).map(
-          ([k, v]): Branch => ({
-            k,
-            children: sub ? d3groups(v, (d) => d.p[sub]).map(([s, w]) => leaf(s, w)) : [leaf(null, v)],
-          }),
-        ),
+        children: d3groups(N, (d) => d.p[o.group]).map(([k, v]): Branch => ({
+          k,
+          children: sub ? d3groups(v, (d) => d.p[sub]).map(([s, w]) => leaf(s, w)) : [leaf(null, v)],
+        })),
       }
       const h = hierarchy<unknown>(root, (d) => (d as { children?: unknown[] }).children)
         .sum((d) => (d as Leaf).value || 0)
@@ -313,7 +323,9 @@ export class GraphEngine {
           }
         })
       })
-      this.sim.force('x', forceX<Node>((d) => d.tx!).strength(0.16)).force('y', forceY<Node>((d) => d.ty!).strength(0.16))
+      this.sim
+        .force('x', forceX<Node>((d) => d.tx!).strength(0.16))
+        .force('y', forceY<Node>((d) => d.ty!).strength(0.16))
     }
     ;(this.sim.force('collide') as ReturnType<typeof forceCollide<Node>>).radius((d) => d.r + 1.5)
     this.autoFit = true
@@ -336,7 +348,8 @@ export class GraphEngine {
     const pts: [number, number][] = []
     for (const d of ns) {
       const r = d.r + pad
-      for (let a = 0; a < 10; a++) pts.push([d.x! + r * Math.cos((a * Math.PI) / 5), d.y! + r * Math.sin((a * Math.PI) / 5)])
+      for (let a = 0; a < 10; a++)
+        pts.push([d.x! + r * Math.cos((a * Math.PI) / 5), d.y! + r * Math.sin((a * Math.PI) / 5)])
     }
     const h = polygonHull(pts)
     return h ? (line().curve(curveCatmullRomClosed.alpha(0.7))(h) ?? '') : ''
@@ -375,7 +388,9 @@ export class GraphEngine {
       ? new Set([
           sel.id,
           ...sel.near.slice(0, 5).map(([b]) => b),
-          ...this.nodes.filter((d) => d.v.campaign.some((c) => !GREY.has(c) && sel.v.campaign.includes(c))).map((d) => d.id),
+          ...this.nodes
+            .filter((d) => d.v.campaign.some((c) => !GREY.has(c) && sel.v.campaign.includes(c)))
+            .map((d) => d.id),
         ])
       : null
     const cls = (d: Node) => (!ON.has(d.id) ? 'dim' : near && !near.has(d.id) ? 'fade' : '')
@@ -465,7 +480,8 @@ export class GraphEngine {
       )
       .attr(
         'class',
-        (d) => `node ${cls(d)}${d.overview ? ' ov' : ''}${o.size === 'reach' && !d.reach ? ' hollow' : ''}${sel === d ? ' sel' : ''}`,
+        (d) =>
+          `node ${cls(d)}${d.overview ? ' ov' : ''}${o.size === 'reach' && !d.reach ? ' hollow' : ''}${sel === d ? ' sel' : ''}`,
       )
       .style('fill', (d) => this.col(o.color, d.p[o.color]))
       .style('stroke', (d) => (o.size === 'reach' && !d.reach ? this.col(o.color, d.p[o.color]) : null))
@@ -478,7 +494,11 @@ export class GraphEngine {
       .data(sel ? [sel] : [], (d) => d.id)
       .join((en) => {
         const c = en.append('circle').attr('class', 'halo')
-        c.append('animate').attr('attributeName', 'r').attr('values', '12;26;12').attr('dur', '2.4s').attr('repeatCount', 'indefinite')
+        c.append('animate')
+          .attr('attributeName', 'r')
+          .attr('values', '12;26;12')
+          .attr('dur', '2.4s')
+          .attr('repeatCount', 'indefinite')
         c.append('animate')
           .attr('attributeName', 'stroke-opacity')
           .attr('values', '.6;0;.6')
@@ -543,14 +563,12 @@ export class GraphEngine {
       .selectAll<SVGTextElement, number>('.lanelab')
       .attr('x', this.ZT.invertX(12))
       .attr('y', (t) => t + 16 / k)
-    this.gAxis
-      .attr('transform', `translate(0,${this.H - L.bot + 4})`)
-      .call(
-        axisBottom(this.ZT.rescaleX(L.x))
-          .ticks(this.W < 600 ? 4 : 9)
-          .tickFormat((d) => fAxis(d as Date))
-          .tickSizeOuter(0),
-      )
+    this.gAxis.attr('transform', `translate(0,${this.H - L.bot + 4})`).call(
+      axisBottom(this.ZT.rescaleX(L.x))
+        .ticks(this.W < 600 ? 4 : 9)
+        .tickFormat((d) => fAxis(d as Date))
+        .tickSizeOuter(0),
+    )
   }
 
   private tick() {
@@ -563,7 +581,10 @@ export class GraphEngine {
         s.select('.hull0').attr('d', this.hullPath(g.nodes, 9))
         s.select('.hull1').attr('d', this.hullPath(g.nodes, 20))
         s.select('.glabel')
-          .attr('x', mean(g.nodes, (d) => d.x!)!)
+          .attr(
+            'x',
+            mean(g.nodes, (d) => d.x!)!,
+          )
           .attr('y', min(g.nodes, (d) => d.y! - d.r)! - 20 - 7 / zk)
         s.selectAll<SVGTextElement, Group['subs'][number]>('.slabel')
           .attr('x', (x) => mean(x.nodes, (d) => d.x!)!)
@@ -620,7 +641,8 @@ export class GraphEngine {
         continue
       }
       const hit = placed.some(
-        (p) => b.x < p.x + p.width + 2 && b.x + b.width + 2 > p.x && b.y < p.y + p.height && b.y + b.height > p.y,
+        (p) =>
+          b.x < p.x + p.width + 2 && b.x + b.width + 2 > p.x && b.y < p.y + p.height && b.y + b.height > p.y,
       )
       el.style.opacity = hit ? '0' : ''
       if (!hit) placed.push(b)

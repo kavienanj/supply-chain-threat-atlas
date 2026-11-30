@@ -76,7 +76,6 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "d3": "^7.9.2",
     "oxlint": "^1.95.0",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",

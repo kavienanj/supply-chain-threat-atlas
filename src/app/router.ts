@@ -45,7 +45,14 @@ export function parseHash(hash: string): Route {
   if (p.has('threads')) g.thread = p.get('threads') !== '0'
   if (p.has('lookalikes')) g.simL = p.get('lookalikes') === '1'
   if (p.has('labels')) g.labels = p.get('labels') !== '0'
-  return { view, q: (p.get('q') ?? '').toLowerCase(), f, range: from && to ? [from, to] : null, slug, graph: g }
+  return {
+    view,
+    q: (p.get('q') ?? '').toLowerCase(),
+    f,
+    range: from && to ? [from, to] : null,
+    slug,
+    graph: g,
+  }
 }
 
 export function buildHash(s: AtlasState): string {

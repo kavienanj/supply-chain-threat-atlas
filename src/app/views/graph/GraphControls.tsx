@@ -15,7 +15,19 @@ const SIZE_LABELS: Record<SizeBy, string> = {
   flat: 'Uniform',
 }
 
-function DimSelect({ id, label, value, onChange, none }: { id: string; label: string; value: string; onChange: (v: string) => void; none?: boolean }) {
+function DimSelect({
+  id,
+  label,
+  value,
+  onChange,
+  none,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (v: string) => void
+  none?: boolean
+}) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-xs text-muted-foreground">
@@ -38,7 +50,17 @@ function DimSelect({ id, label, value, onChange, none }: { id: string; label: st
   )
 }
 
-function Toggle({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  id,
+  label,
+  checked,
+  onChange,
+}: {
+  id: string
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}) {
   return (
     <div className="flex items-center justify-between gap-3 py-1">
       <Label htmlFor={id} className="text-[13px] font-normal">
@@ -54,7 +76,10 @@ export function GraphControls() {
   const g = useAtlas((s) => s.graph)
   const setGraph = useAtlas((s) => s.setGraph)
   const clearFilters = useAtlas((s) => s.clearFilters)
-  const set = <K extends keyof GraphOptions>(k: K) => (v: GraphOptions[K]) => setGraph({ [k]: v } as Partial<GraphOptions>)
+  const set =
+    <K extends keyof GraphOptions>(k: K) =>
+    (v: GraphOptions[K]) =>
+      setGraph({ [k]: v } as Partial<GraphOptions>)
 
   return (
     <div className="space-y-4">
@@ -68,17 +93,34 @@ export function GraphControls() {
           onValueChange={(v) => v && setGraph({ layout: v as Layout })}
           className="w-full"
         >
-          <ToggleGroupItem value="clusters" className="flex-1 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-foreground">
+          <ToggleGroupItem
+            value="clusters"
+            className="flex-1 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-foreground"
+          >
             Clusters
           </ToggleGroupItem>
-          <ToggleGroupItem value="swim" className="flex-1 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-foreground">
+          <ToggleGroupItem
+            value="swim"
+            className="flex-1 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-foreground"
+          >
             Swimlanes
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <DimSelect id="sel-group" label={g.layout === 'swim' ? 'Lanes by' : 'Group by'} value={g.group} onChange={(v) => set('group')(v as Dim)} />
+      <DimSelect
+        id="sel-group"
+        label={g.layout === 'swim' ? 'Lanes by' : 'Group by'}
+        value={g.group}
+        onChange={(v) => set('group')(v as Dim)}
+      />
       {g.layout === 'clusters' && (
-        <DimSelect id="sel-sub" label="Then by" value={g.sub} none onChange={(v) => set('sub')(v as Dim | 'none')} />
+        <DimSelect
+          id="sel-sub"
+          label="Then by"
+          value={g.sub}
+          none
+          onChange={(v) => set('sub')(v as Dim | 'none')}
+        />
       )}
       <DimSelect id="sel-color" label="Colour by" value={g.color} onChange={(v) => set('color')(v as Dim)} />
       <div className="space-y-1.5">

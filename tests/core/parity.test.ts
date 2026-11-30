@@ -1,7 +1,10 @@
 /**
- * Parity with the legacy single-file page: src/core must produce exactly what
- * legacy/index.html computed in the browser (fixture from scripts/legacy-baseline.mjs).
- * If you change RULES on purpose, regenerate the snapshot (`npx vitest -u`), not this fixture.
+ * Parity with the legacy single-file page: src/core must produce exactly what the original
+ * index.html computed in the browser. The fixtures are frozen: baseline.csv is the dataset at
+ * the time and baseline.json is the legacy page's output for it (both from git commit 4c77e7a).
+ * This guards the merge/tag/similarity logic itself, so it never needs regenerating; when you
+ * change RULES on purpose, update the tag snapshot instead (`npx vitest -u`) and, if a rule change
+ * intentionally alters this baseline, say so in the commit and regenerate it from the new code.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

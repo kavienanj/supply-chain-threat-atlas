@@ -47,6 +47,8 @@ export const ReportRowSchema = z.object({
   Incident_ID: z
     .string()
     .trim()
-    .refine((s) => s === '' || INCIDENT_ID_RE.test(s), 'must be uppercase and start with INC- (new IDs: INC-YYYY-SLUG)'),
+    .refine(
+      (s) => s === '' || INCIDENT_ID_RE.test(s),
+      'must be uppercase and start with INC- (new IDs: INC-YYYY-SLUG)',
+    ),
 })
-

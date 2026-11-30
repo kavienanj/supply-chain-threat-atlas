@@ -9,7 +9,10 @@ interface FetchOpts {
 }
 
 /** fetch + JSON with a timeout and retry-with-backoff. */
-async function fetchJson<T>(url: string, { timeoutMs = 10_000, retries = 1, cache }: FetchOpts = {}): Promise<T> {
+async function fetchJson<T>(
+  url: string,
+  { timeoutMs = 10_000, retries = 1, cache }: FetchOpts = {},
+): Promise<T> {
   let lastErr: unknown
   for (let attempt = 0; attempt <= retries; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 600 * attempt))
@@ -49,7 +52,9 @@ export async function loadDataset(base = './data/'): Promise<LoadedData> {
     throw new DataLoadError(
       `Data schema v${meta.schemaVersion} does not match this app (v${SCHEMA_VERSION}). Reload to get the latest version.`,
     )
-  const files = await Promise.all(meta.files.map((f) => fetchJson<DataFile>(base + f.path, { cache: 'force-cache' })))
+  const files = await Promise.all(
+    meta.files.map((f) => fetchJson<DataFile>(base + f.path, { cache: 'force-cache' })),
+  )
   return {
     meta,
     incidents: files.flatMap((f) => f.incidents),

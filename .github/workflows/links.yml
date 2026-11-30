@@ -1,0 +1,24 @@
+# Manual check for dead source links in the dataset (Actions → "Check source links" → Run).
+# Not scheduled on purpose: run it when you want, e.g. before a release.
+name: Check source links
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --max-concurrency 4
+            --accept 200,206,403,429
+            --timeout 30
+            data/incidents.csv data/sources.json
+          fail: true
